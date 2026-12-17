@@ -483,7 +483,7 @@ private struct HistoryChart: View {
 #if DEBUG
 extension SettingsPreview {
     static func renderPanels(to folder: URL) {
-        for kind in StatKind.ordered {
+        let models = StatKind.ordered.map { kind in
             let model = PanelModel(kind: kind)
             model.history = (0..<61).map { i in
                 let x = Double(i)
@@ -496,11 +496,17 @@ extension SettingsPreview {
             model.external = ExternalAddress(response: Data(#"{"ip":"203.0.113.10","country":"JP"}"#.utf8))
             model.apps = [("/Applications/Google Chrome.app", 0.058, 2_900_000_000), ("/Applications/Xcode.app", 0.031, 2_100_000_000), ("/System/Applications/Notes.app", 0.012, 640_000_000),
                           ("/System/Applications/Music.app", 0.004, 420_000_000), ("/System/Applications/Calendar.app", 0, 210_000_000)].map { AppUsage(path: $0.0, cpu: $0.1, memory: $0.2) }
+            return (kind, model)
+        }
+        // The same height for every picture, so they line up side by side.
+        let height = models.map { NSHostingView(rootView: StatPanelView(model: $0.1).padding(24)).fittingSize.height }.max() ?? 0
+        for (kind, model) in models {
             for dark in [false, true] {
-                let view = NSHostingView(rootView: StatPanelView(model: model).padding(24).background(Color.gray.opacity(0.4)))
+                let view = NSHostingView(rootView: StatPanelView(model: model).padding(24).frame(height: height, alignment: .top).background(Color.gray.opacity(0.4)))
                 view.frame = NSRect(origin: .zero, size: view.fittingSize)
                 let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
                 window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                window.isOpaque = false; window.backgroundColor = .clear
                 window.contentView = view
                 view.layoutSubtreeIfNeeded()
                 RunLoop.current.run(until: .now + 0.5)

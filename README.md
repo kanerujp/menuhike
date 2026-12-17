@@ -1,13 +1,15 @@
-# Menu Hike
+<h1>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="logo/menuhike-dark.svg"><img src="logo/menuhike.svg" width="400" alt="Menu Hike"></picture>
+</h1>
 
 Macのメニューバーを整理する、小さなアプリです。アイコンの出し入れと、Macの使用状況の表示だけに絞っています。
 
 開発中です（0.1）。配布はまだしていません。
 
 <p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-cpu-dark.png"><img src="docs/panel-cpu-light.png" width="260" alt="CPUのパネル"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-memory-dark.png"><img src="docs/panel-memory-light.png" width="260" alt="メモリのパネル"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-network-dark.png"><img src="docs/panel-network-light.png" width="260" alt="通信量のパネル"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-cpu-dark.png"><img src="docs/panel-cpu-light.png" width="260" align="top" alt="CPUのパネル"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-memory-dark.png"><img src="docs/panel-memory-light.png" width="260" align="top" alt="メモリのパネル"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-network-dark.png"><img src="docs/panel-network-light.png" width="260" align="top" alt="通信量のパネル"></picture>
 </p>
 
 ## できること
@@ -71,7 +73,7 @@ Macのメニューバーを整理する、小さなアプリです。アイコ�
 | `Core/` | 設定の読み書き、並べ替え、計測 |
 | `MenuHike/` | 画面、メニューバーの表示、翻訳 |
 | `MenuHikeTests/` | テスト |
-| `logo/` | アプリアイコンと「m」の元データ |
+| `logo/` | ロゴ、アプリアイコン、「m」の元データ |
 | `docs/` | このページの画像 |
 | `prototype/` | 仕組みを確かめたときの試作 |
 
