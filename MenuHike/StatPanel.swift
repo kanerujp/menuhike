@@ -34,6 +34,7 @@ private final class PanelWindow: NSPanel {
 final class StatPanel: NSObject {
     var onSettings: () -> Void = {}
     var showsExternalAddress = true
+    var look = Look.system { didSet { window?.appearance = look.appearance } }
     private let external = ExternalAddressCache()
     private static let log = Logger(subsystem: "jp.kaneru.menuhike", category: "panel")
     private let sampler: StatsSampler
@@ -75,6 +76,7 @@ final class StatPanel: NSObject {
         // The window's size is set in fit(_:), from the top down, so it never grows up past the menu bar.
         host.sizingOptions = []
         let window = PanelWindow(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        window.appearance = look.appearance
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = false

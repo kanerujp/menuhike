@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func refresh() {
         stats.showsExternalAddress = model.showsExternalAddress
+        stats.look = model.look
+        window?.appearance = model.look.appearance
         stats.spacing = model.spacing
         mark?.spacing = model.spacing
         stats.show(model.stats)
@@ -53,10 +55,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showSettings() {
         model.reload()
         if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
+            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model, tab: model.hasAccess && !model.applied.isEmpty ? .general : .icons)))
             w.title = "Menu Hike"
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.isReleasedWhenClosed = false
+            w.appearance = model.look.appearance
             w.setContentSize(NSSize(width: 560, height: 560))
             w.center()
             window = w

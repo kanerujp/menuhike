@@ -88,6 +88,7 @@ enum StatDrawing {
 final class StatItems: NSObject {
     var onSettings: () -> Void = {} { didSet { panel.onSettings = onSettings } }
     var showsExternalAddress = true { didSet { panel.showsExternalAddress = showsExternalAddress } }
+    var look = Look.system { didSet { panel.look = look } }
     var spacing = Spacing.standard { didSet { items.values.forEach { $0.fit(spacing) } } }
     private let sampler = StatsSampler()
     private lazy var panel = StatPanel(sampler: sampler)

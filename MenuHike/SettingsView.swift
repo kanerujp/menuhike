@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
@@ -6,9 +7,9 @@ struct SettingsView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     enum Tab: CaseIterable {
-        case icons, spacing, usage, about
+        case general, icons, usage, spacing, about
         var title: LocalizedStringKey {
-            switch self { case .icons: "Icons"; case .spacing: "Spacing"; case .usage: "Usage"; case .about: "About" }
+            switch self { case .icons: "Icons"; case .spacing: "Spacing"; case .usage: "Usage"; case .general: "General"; case .about: "About" }
         }
     }
 
@@ -20,11 +21,12 @@ struct SettingsView: View {
             Picker("", selection: $tab) {
                 ForEach(Tab.allCases, id: \.self) { Text($0.title) }
             }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 380).padding(.top, 14)
+            .pickerStyle(.segmented).labelsHidden().frame(width: 440).padding(.top, 14)
             switch tab {
             case .icons: if model.hasAccess { zones } else { access }
             case .spacing: spacing
             case .usage: usage
+            case .general: general
             case .about: about
             }
             if let problem = model.problem {
@@ -34,7 +36,7 @@ struct SettingsView: View {
                     .padding(.horizontal, 20).padding(.bottom, 12)
             }
             if model.hasAccess, tab == .icons { gather }
-            if tab != .about, model.hasAccess || tab != .icons { footer }
+            if tab != .general, tab != .about, model.hasAccess || tab != .icons { footer }
         }
         .frame(minWidth: 460, minHeight: 420)
     }
@@ -51,6 +53,43 @@ struct SettingsView: View {
         }
         .padding(30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var general: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Startup").font(.headline)
+                VStack(alignment: .leading, spacing: 10) {
+                    Toggle(isOn: Binding { model.loginItem == .enabled || model.loginItem == .requiresApproval } set: { model.setOpensAtLogin($0) }) {
+                        Text("Open Menu Hike at login").frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .toggleStyle(.switch)
+                    if model.loginItem == .requiresApproval {
+                        HStack {
+                            Text("Turn on Menu Hike in Login Items to allow this.").font(.caption).foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }.controlSize(.small)
+                        }
+                    }
+                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+                Text("Appearance").font(.headline).padding(.top, 6)
+                VStack(alignment: .leading, spacing: 10) {
+                    Picker("", selection: $model.look) {
+                        ForEach(Look.allCases, id: \.self) { Text($0.title) }
+                    }
+                    .pickerStyle(.segmented).buttonSizing(.flexible).labelsHidden().accessibilityLabel("Appearance")
+                    Text("For this window and the panels that open from the numbers. macOS picks the color of the menu bar icons.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+            }
+            .padding(20)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.readLoginItem() }
     }
 
     private var about: some View {
@@ -351,6 +390,7 @@ enum SettingsPreview {
             ("usage", AppModel(sample: rows, hidden: [], draft: [], stats: [.cpu, .memory, .network], hasAccess: true)),
             ("spacing", AppModel(sample: rows, hidden: [], draft: [], spacing: (16, 10, spacingRows), hasAccess: true)),
             ("spacing-behind", AppModel(sample: rows, hidden: [], draft: [], spacing: (10, 10, spacingRows), hasAccess: true)),
+            ("general", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("about", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("access", AppModel(sample: [], hidden: [], draft: [], hasAccess: false)),
             ("empty", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
@@ -358,7 +398,7 @@ enum SettingsPreview {
         NSApplication.shared.setActivationPolicy(.prohibited)
         for (name, model) in states {
             for dark in [false, true] {
-                let view = NSHostingView(rootView: SettingsView(model: model, tab: name == "usage" ? .usage : name == "about" ? .about : name.hasPrefix("spacing") ? .spacing : .icons).background(Color(nsColor: .windowBackgroundColor)))
+                let view = NSHostingView(rootView: SettingsView(model: model, tab: name == "usage" ? .usage : name == "general" ? .general : name == "about" ? .about : name.hasPrefix("spacing") ? .spacing : .icons).background(Color(nsColor: .windowBackgroundColor)))
                 view.frame = NSRect(x: 0, y: 0, width: 560, height: 560)
                 let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
                 window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)

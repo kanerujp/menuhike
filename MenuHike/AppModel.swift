@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import ServiceManagement
 import os
 
 struct AppRow: Identifiable {
@@ -38,6 +39,16 @@ final class AppModel {
     private(set) var showsExternalAddress = true
     var draftExternalAddress = true
 
+    /// Takes effect at once, like the same choice in System Settings.
+    var look = Look.system {
+        didSet {
+            guard look != oldValue else { return }
+            UserDefaults.standard.set(look.rawValue, forKey: Self.lookKey)
+            onChange()
+        }
+    }
+    /// macOS keeps this one. It can also be changed in System Settings, so it is read again whenever the window is used.
+    private(set) var loginItem = SMAppService.Status.notRegistered
     private(set) var spacing = Spacing.standard
     var draftSpacing = Spacing.standard
     private(set) var spacingRows: [SpacingRow] = []
@@ -53,12 +64,13 @@ final class AppModel {
     @ObservationIgnored private let order: OrderController?
     @ObservationIgnored private let spacingStore: SpacingStore?
     @ObservationIgnored private let log = Logger(subsystem: "jp.kaneru.menuhike", category: "hide")
-    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt"
+    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt", lookKey = "look"
     static let folder = URL.applicationSupportDirectory.appending(path: "MenuHike")
 
     var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress || draftSpacing != spacing }
 
     init() {
+        look = UserDefaults.standard.string(forKey: Self.lookKey).flatMap(Look.init) ?? .system
         let store = SystemSpacingStore()
         spacingStore = store
         spacing = Spacing.current(store)
@@ -94,8 +106,28 @@ final class AppModel {
         if setHiding(true), !gathered { problem = Self.orderProblem }
     }
 
+    func readLoginItem() {
+        guard controller != nil else { return }
+        loginItem = SMAppService.mainApp.status
+    }
+
+    func setOpensAtLogin(_ on: Bool) {
+        guard controller != nil else { return }
+        problem = nil
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            log.error("login item: \(error.localizedDescription, privacy: .public)")
+            // Waiting for the user's approval also counts as an error, and the window explains that by itself.
+            if SMAppService.mainApp.status != .requiresApproval { problem = String(localized: "The login setting couldn’t be changed.") }
+        }
+        readLoginItem()
+        log.notice("login item status=\(self.loginItem.rawValue)")
+    }
+
     func reload() {
         guard let controller else { return }
+        readLoginItem()
         do {
             let apps = try controller.apps()
             hasAccess = true

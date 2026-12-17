@@ -121,6 +121,16 @@
         }
       }
     },
+    "Appearance" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観"
+          }
+        }
+      }
+    },
     "Apply" : {
       "localizations" : {
         "ja" : {
@@ -211,6 +221,16 @@
         }
       }
     },
+    "Dark" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダーク"
+          }
+        }
+      }
+    },
     "Dimmed apps aren’t running" : {
       "localizations" : {
         "ja" : {
@@ -257,6 +277,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最初に、ファイルを1つだけ許可してください"
+          }
+        }
+      }
+    },
+    "For this window and the panels that open from the numbers. macOS picks the color of the menu bar icons." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この画面と、数字を押して開くパネルに使います。メニューバーのアイコンの色は、macOSが決めます。"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
           }
         }
       }
@@ -341,6 +381,16 @@
         }
       }
     },
+    "Light" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライト"
+          }
+        }
+      }
+    },
     "Local IP" : {
       "localizations" : {
         "ja" : {
@@ -357,6 +407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOSの設定の形が変わったようです。安全のため、何も変えていません。"
+          }
+        }
+      }
+    },
+    "Match System" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムに合わせる"
           }
         }
       }
@@ -507,6 +567,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "システム設定でオフ"
+          }
+        }
+      }
+    },
+    "Open Login Items…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン項目を開く…"
+          }
+        }
+      }
+    },
+    "Open Menu Hike at login" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン時にMenu Hikeを開く"
           }
         }
       }
@@ -721,6 +801,16 @@
         }
       }
     },
+    "Startup" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動"
+          }
+        }
+      }
+    },
     "Stopped, because a backup copy couldn’t be saved." : {
       "localizations" : {
         "ja" : {
@@ -791,6 +881,16 @@
         }
       }
     },
+    "The login setting couldn’t be changed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン時に開く設定を変えられませんでした。"
+          }
+        }
+      }
+    },
     "The settings file can’t be read. Allow access again." : {
       "localizations" : {
         "ja" : {
@@ -847,6 +947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上位のプロセス"
+          }
+        }
+      }
+    },
+    "Turn on Menu Hike in Login Items to allow this." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ログイン項目」でMenu Hikeをオンにすると有効になります。"
           }
         }
       }
