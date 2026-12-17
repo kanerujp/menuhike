@@ -33,6 +33,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         model.onChange = { [weak self] in self?.refresh() }
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(otherCopyOpened), name: Self.showSettings, object: nil)
         model.start()
+        if !CrashWatch.isRunning, model.problem == nil {
+            model.problem = String(localized: "If Menu Hike is force quit now, hidden icons won’t come back by themselves. Quit it and open it again to fix this.")
+        }
         refresh()
         if !model.hasAccess || model.applied.isEmpty || model.problem != nil { showSettings() }
     }
@@ -50,6 +53,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         CrashWatch.endedNormally()
         let isLoggingOut = NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil
         guard !restored, !endsQuietly, !isLoggingOut else { return }
+        Self.tellStillHidden()
+    }
+
+    static func tellStillHidden() {
         let alert = NSAlert()
         alert.messageText = String(localized: "Some icons are still hidden")
         alert.informativeText = String(localized: "Open Menu Hike again, or turn them on in System Settings › Menu Bar.")
@@ -71,7 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func markClicked() {
         guard model.hasAccess, !model.applied.isEmpty else { return showSettings() }
-        if !model.setHiding(!model.isHiding) { showSettings() }
+        if model.setHiding(!model.isHiding) != .done { showSettings() }
     }
 
     private func refresh() {

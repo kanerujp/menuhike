@@ -11,24 +11,23 @@ enum HideError: Error, Equatable {
 /// the user turned off in System Settings is not ours to show.
 final class HideController {
     private let store: AppListStore
-    private let journalURL: URL, lentURL: URL
+    private let journalFile: RecordFile<[String]>, lentFile: RecordFile<[String]>
     /// Apps whose switch Menu Hike turned off.
     private(set) var journal: Set<String>
-    private var isDamaged = false
+    /// A record existed but couldn't be used, so some switches may have to be put back by hand.
+    let lostRecord: Bool
     /// Apps the user had switched off that Menu Hike is showing for now. These go back to off.
     private(set) var lent: Set<String>
     var hasChangedSomething: Bool { !journal.isEmpty || !lent.isEmpty }
 
-    /// `fallback` stands in for a journal that exists but can't be understood. Otherwise its apps would stay hidden for good.
-    init(store: AppListStore, journalURL: URL, fallback: Set<String> = []) {
+    init(store: AppListStore, journalURL: URL) {
         self.store = store
-        self.journalURL = journalURL
-        lentURL = journalURL.deletingLastPathComponent().appending(path: "lent.json")
-        lent = Set((try? Data(contentsOf: lentURL)).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? [])
-        let file = try? Data(contentsOf: journalURL)
-        let saved = file.flatMap { try? JSONDecoder().decode([String].self, from: $0) }
-        isDamaged = file != nil && saved == nil
-        journal = saved.map(Set.init) ?? (isDamaged ? fallback : [])
+        journalFile = RecordFile(url: journalURL)
+        lentFile = RecordFile(url: journalURL.deletingLastPathComponent().appending(path: "lent.json"))
+        let hidden = journalFile.read(), shown = lentFile.read()
+        journal = Set(hidden.value ?? [])
+        lent = Set(shown.value ?? [])
+        lostRecord = hidden.isLost || shown.isLost
     }
 
     func apps() throws -> [MenuBarApp] {
@@ -60,9 +59,15 @@ final class HideController {
                 turnOn.forEach { changes[$0] = true }
                 guard let after = AppListCodec.setting(changes, in: before) else { throw HideError.unknownFormat }
 
+                let earlier = (journal, lent)
                 try save(journal.union(newlyHidden))
                 try saveLent(lent.union(newlyLent))
-                guard store.read() == before else { continue }
+                guard store.read() == before else {
+                    // Nothing was written, so none of it is ours. The other program may have switched the same app.
+                    try save(earlier.0)
+                    try saveLent(earlier.1)
+                    continue
+                }
                 guard store.write(after) else { throw HideError.notApplied }
                 guard let now = store.read().flatMap(AppListCodec.apps),
                       now.allSatisfy({ changes[$0.id] == nil || changes[$0.id] == $0.isAllowed })
@@ -76,22 +81,14 @@ final class HideController {
     }
 
     private func save(_ ids: Set<String>) throws {
-        guard ids != journal || isDamaged else { return }
-        try write(ids, to: journalURL)
+        guard ids != journal else { return }
+        try journalFile.write(ids.sorted())
         journal = ids
-        isDamaged = false
     }
 
     private func saveLent(_ ids: Set<String>) throws {
         guard ids != lent else { return }
-        try write(ids, to: lentURL)
+        try lentFile.write(ids.sorted())
         lent = ids
-    }
-
-    private func write(_ ids: Set<String>, to url: URL) throws {
-        do {
-            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(ids.sorted()).write(to: url, options: .atomic)
-        } catch { throw HideError.journalNotSaved }
     }
 }

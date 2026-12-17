@@ -30,7 +30,7 @@ struct SystemItemOrderStore: ItemOrderStore {
     }
 }
 
-enum OrderError: Error, Equatable { case noAccess, notApplied, journalNotSaved }
+enum OrderError: Error, Equatable { case noAccess, notApplied }
 
 /// Keeps the mark to the left of everything that stays visible, and the hidden icons to the left of the mark.
 /// Showing them then never pushes the mark aside.
@@ -42,18 +42,21 @@ final class OrderController {
 
     private struct Origin: Codable {
         var place: Double?
-        /// Where Menu Hike put it. nil in records from before this was kept.
-        var put: Double?
     }
     private let store: ItemOrderStore
-    private let journalURL: URL
+    private let file: RecordFile<[String: Origin]>
+    let lostRecord: Bool
+    /// The moved items that were left of the mark when the hidden icons were last shown.
+    private var leftWhenShown: Set<String> = []
     private var journal: [String: Origin]
     var movedItems: Set<String> { Set(journal.keys) }
 
     init(store: ItemOrderStore, journalURL: URL) {
         self.store = store
-        self.journalURL = journalURL
-        journal = (try? Data(contentsOf: journalURL)).flatMap { try? JSONDecoder().decode([String: Origin].self, from: $0) } ?? [:]
+        file = RecordFile(url: journalURL)
+        let saved = file.read()
+        journal = saved.value ?? [:]
+        lostRecord = saved.isLost
     }
 
     var hasAccess: Bool { store.read() != nil }
@@ -75,7 +78,7 @@ final class OrderController {
         }
 
         var changes: [String: Double?] = [:]
-        for (item, origin) in journal where item != mark && !items.contains(item) && !isMovedByUser(item, in: places) {
+        for (item, origin) in journal where item != mark && !items.contains(item) {
             changes[item] = .some(origin.place)
             places[item] = origin.place
         }
@@ -87,10 +90,7 @@ final class OrderController {
             for (n, item) in ([mark] + items).enumerated() { changes[item] = .some(edge + Self.gap * Double(n + 1)) }
         }
         var next = journal.filter { $0.key == mark || items.contains($0.key) }
-        for item in [mark] + items {
-            if next[item] == nil { next[item] = Origin(place: places[item]) }
-            if let put = changes[item] ?? nil { next[item]?.put = put } else if next[item]?.put == nil { next[item]?.put = places[item] }
-        }
+        for item in [mark] + items where next[item] == nil { next[item] = Origin(place: places[item]) }
         try apply(changes, then: next)
     }
 
@@ -104,19 +104,30 @@ final class OrderController {
         _ = store.write([item: .some((mark.value + neighbour) / 2)])
     }
 
-    /// Puts every moved item back where it was, except those the user has moved since.
+    /// Puts every moved item back where it was.
     func restore() throws {
         guard !journal.isEmpty else { return }
-        guard let places = store.read() else { throw OrderError.noAccess }
-        try apply(journal.filter { !isMovedByUser($0.key, in: places) }.mapValues(\.place), then: [:])
+        try apply(journal.mapValues(\.place), then: [:])
     }
 
-    /// Dragged out from among the hidden icons, to the right of the mark. A different number alone says nothing,
-    /// because macOS measures the visible icons again and stores new ones.
-    private func isMovedByUser(_ item: String, in places: [String: Double]) -> Bool {
-        guard let put = journal[item]?.put, let now = places[item], now != put,
-              let mark = places.first(where: { $0.key.hasSuffix(Self.markSuffix) }) else { return false }
-        return now < mark.value
+    /// Call when the hidden icons have just been shown. Only from now until they are hidden can the user drag them.
+    func iconsShown() { leftWhenShown = itemsLeftOfMark() ?? [] }
+
+    /// Call before they are hidden or rearranged. An icon dragged to the right of the mark meanwhile goes back there from
+    /// now on. Comparing with the moment they were shown matters: macOS measures visible icons again but not hidden ones,
+    /// so the numbers of hidden icons can fall behind the mark without anyone moving anything.
+    func noteMoves() throws {
+        let before = leftWhenShown
+        leftWhenShown = []
+        guard !before.isEmpty, let places = store.read(), let left = itemsLeftOfMark() else { return }
+        let moved = before.subtracting(left).filter { places[$0] != nil && journal[$0] != nil }
+        guard !moved.isEmpty else { return }
+        try save(journal.merging(moved.map { ($0, Origin(place: places[$0])) }) { _, new in new })
+    }
+
+    private func itemsLeftOfMark() -> Set<String>? {
+        guard let places = store.read(), let mark = places.first(where: { $0.key.hasSuffix(Self.markSuffix) }) else { return nil }
+        return Set(journal.keys.filter { (places[$0] ?? 0) > mark.value })
     }
 
     private func apply(_ changes: [String: Double?], then next: [String: Origin]) throws {
@@ -129,10 +140,7 @@ final class OrderController {
     }
 
     private func save(_ origins: [String: Origin]) throws {
-        do {
-            try FileManager.default.createDirectory(at: journalURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(origins).write(to: journalURL, options: .atomic)
-        } catch { throw OrderError.journalNotSaved }
+        try file.write(origins)
         journal = origins
     }
 }

@@ -8,6 +8,8 @@ nonisolated enum CrashWatch {
     static let reopened = "--after-crash", restoreOnly = "--restore"
 
     private static nonisolated(unsafe) var pipeEnd: Int32 = -1
+    /// Whether the shell is there to notice. Without it, nothing puts the icons back after a force quit.
+    static var isRunning: Bool { pipeEnd >= 0 }
     private static let script = """
         end=$(/bin/cat)
         case $end in *q*) exit;; *c*) how=\(reopened);; *) how=\(restoreOnly);; esac

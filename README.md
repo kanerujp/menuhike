@@ -61,11 +61,12 @@ If you can’t find the “m”, open the app again to bring up the settings win
 
 To hide and show icons, Menu Hike changes the same setting as the switches in System Settings > Menu Bar. This is not a public API, so a macOS update may break it.
 
-- Before it changes anything, it records the apps and their original positions in `~/Library/Application Support/MenuHike/`.
+- Before it changes anything, it records the apps and their original positions in `~/Library/Application Support/MenuHike/`. It keeps two copies, so one can be damaged. If neither can be used, it tells you instead of guessing.
 - When you first allow access, it saves a copy of the settings file in the `Backups` folder in the same place.
-- When you quit, hidden icons come back. They also come back after a force quit, and after a crash the app opens again. A power failure leaves no chance to do this, so open the app once more.
+- When you quit, hidden icons come back. They also come back after a force quit, and after a crash the app opens again. If that fails, it tells you. A power failure leaves no chance to do any of this, so open the app once more.
 - Icons you turned off in System Settings are shown only if you move them to “Usually Hidden”. They go back to off when the icons are hidden again and when you quit.
-- If you drag a gathered icon to the right of the “m” yourself, it stays there when the original order is restored.
+- If you drag a gathered icon to the right of the “m” yourself, it returns to the left at the next “Apply” or launch. Menu Hike remembers where you put it, and moves it there when you stop gathering the icons or move it to “Always Shown”.
+- It reads the settings again just before writing. Still, a change made by System Settings or another app at that very moment can be overwritten.
 - If the settings file doesn’t look as expected, it changes nothing.
 
 The spacing is a macOS setting called `NSStatusItemSpacing`. It stays after you quit Menu Hike. To go back, click “Use Standard”, then “Apply”.

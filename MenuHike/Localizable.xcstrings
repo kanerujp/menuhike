@@ -481,6 +481,16 @@
         }
       }
     },
+    "If Menu Hike is force quit now, hidden icons won’t come back by themselves. Quit it and open it again to fix this." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今は、強制終了すると、隠したアイコンが自動では戻りません。Menu Hikeを終了して、開き直してください。"
+          }
+        }
+      }
+    },
     "If you like Menu Hike,\nbuy me a coffee ($5)." : {
       "localizations" : {
         "ja" : {
@@ -1227,6 +1237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ログイン時に開く設定を変えられませんでした。"
+          }
+        }
+      }
+    },
+    "The record of what Menu Hike changed is damaged, so some icons may not come back by themselves. Turn them on in System Settings › Menu Bar, and move them by holding ⌘ and dragging." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更の記録が壊れていて、自動では戻せないアイコンがあるかもしれません。表示はシステム設定の「メニューバー」でオンにし、位置は⌘を押しながらドラッグして戻してください。"
           }
         }
       }

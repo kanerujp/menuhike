@@ -87,8 +87,8 @@ final class AppModel {
         draftSpacing = Spacing.current(store)
         let saved = Set(UserDefaults.standard.stringArray(forKey: Self.key) ?? [])
         order = OrderController(store: SystemItemOrderStore(), journalURL: Self.folder.appending(path: "order.json"))
-        controller = HideController(store: SystemAppListStore(), journalURL: Self.folder.appending(path: "hidden.json"), fallback: saved)
-        system = SystemIconController(store: SystemIconSettings(), journalURL: Self.folder.appending(path: "system.json"), fallback: saved)
+        controller = HideController(store: SystemAppListStore(), journalURL: Self.folder.appending(path: "hidden.json"))
+        system = SystemIconController(store: SystemIconSettings(), journalURL: Self.folder.appending(path: "system.json"))
         applied = saved
         draft = saved
         lendable = Set(UserDefaults.standard.stringArray(forKey: Self.lendableKey) ?? []).intersection(saved)
@@ -119,8 +119,14 @@ final class AppModel {
     func start() {
         reload()
         guard hasAccess else { return }
+        if lostRecord {
+            // Show what is still known to be hidden, and change nothing else until the user has seen the message.
+            setHiding(false)
+            problem = Self.recordProblem
+            return
+        }
         let gathered = !gathers || arrange(true)
-        if setHiding(true), !gathered { problem = Self.orderProblem }
+        if setHiding(true) == .done, !gathered { problem = Self.orderProblem }
     }
 
     func readLoginItem() {
@@ -164,6 +170,7 @@ final class AppModel {
     /// Shows every icon Menu Hike has hidden. For quitting, so it tries a few times and needs no window.
     func restore() -> Bool {
         guard let controller else { return true }
+        noteMoves()
         /// Each part is tried even if the other fails.
         func done(_ part: () throws -> Void) -> Bool {
             for attempt in 0..<3 {
@@ -178,23 +185,35 @@ final class AppModel {
         return apps && icons
     }
 
+    /// `partly` when the apps were switched but an icon of macOS wasn't.
+    enum Outcome { case done, partly, failed }
+
     @discardableResult
-    func setHiding(_ hide: Bool) -> Bool {
-        guard let controller else { return false }
+    func setHiding(_ hide: Bool) -> Outcome {
+        guard let controller else { return .failed }
+        noteMoves()
+        var outcome = Outcome.done
         do {
             try controller.apply(hiding: hide ? applied : [], lending: hide ? [] : lendable)
             isHiding = hide
             problem = nil
-            do { try system?.apply(hiding: hide ? applied : [], lending: hide ? [] : lendable) } catch { report(error) }
+            do { try system?.apply(hiding: hide ? applied : [], lending: hide ? [] : lendable) } catch { report(error); outcome = .partly }
+            if !hide { order?.iconsShown() }
             log.notice("hiding=\(hide) count=\(controller.journal.count) system=\(self.system?.journal.count ?? 0)")
         } catch {
             if error as? HideError == .noAccess { hasAccess = false }
             report(error)
             onChange()
-            return false
+            return .failed
         }
         onChange()
-        return true
+        return outcome
+    }
+
+    var lostRecord: Bool { controller?.lostRecord == true || system?.lostRecord == true || order?.lostRecord == true }
+
+    private func noteMoves() {
+        do { try order?.noteMoves() } catch { log.error("moves: \(String(describing: error))") }
     }
 
     /// Finds the open apps with icons, and which of them still have an older spacing.
@@ -304,10 +323,12 @@ final class AppModel {
         lendable = applied.intersection(rows.filter(\.isOffInSystem).map(\.id))
         let wanted = draftGathers, gathered = (wanted || gathers) ? arrange(wanted) : true
         if gathered { gathers = wanted; UserDefaults.standard.set(gathers, forKey: Self.gathersKey) } else { draftGathers = gathers }
-        if setHiding(true) {
+        let outcome = setHiding(true)
+        if outcome != .failed {
+            // Kept even if an icon of macOS refused, so the next click tries it again.
             UserDefaults.standard.set(applied.sorted(), forKey: Self.key)
             UserDefaults.standard.set(lendable.sorted(), forKey: Self.lendableKey)
-            if !gathered { problem = Self.orderProblem }
+            if !gathered, outcome == .done { problem = Self.orderProblem }
         } else {
             applied = previous
             lendable = previousLendable
@@ -318,7 +339,10 @@ final class AppModel {
 
     private static let orderProblem = String(localized: "The icons couldn’t be rearranged. You can move them yourself by holding ⌘ and dragging.")
 
+    private static let recordProblem = String(localized: "The record of what Menu Hike changed is damaged, so some icons may not come back by themselves. Turn them on in System Settings › Menu Bar, and move them by holding ⌘ and dragging.")
+
     private func arrange(_ on: Bool) -> Bool {
+        noteMoves()
         do {
             let owners = Dictionary((try? controller?.apps())?.map { ($0.id, $0.owners) } ?? []) { first, _ in first }
             if on { try order?.arrange(hidden: applied, owners: owners) } else { try order?.restore() }

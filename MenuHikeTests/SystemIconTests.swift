@@ -88,11 +88,18 @@ final class SystemIconTests: XCTestCase {
         XCTAssertEqual(s.values, [.bluetooth: 2])
     }
 
-    func testADamagedJournalFallsBackToTheUsualValue() throws {
-        let s = FakeSettings([.bluetooth: 2, .inputMenu: 1])
-        try SystemIconController(store: s, journalURL: url).apply(hiding: [SystemIcon.bluetooth.id])
+    func testADamagedRecordUsesTheOtherCopy() throws {
+        let s = FakeSettings([.bluetooth: 18])
+        try SystemIconController(store: s, journalURL: url).apply(hiding: both)
         try Data("{".utf8).write(to: url)
-        try SystemIconController(store: s, journalURL: url, fallback: [SystemIcon.bluetooth.id]).apply(hiding: [])
-        XCTAssertEqual(s.values, [.bluetooth: 2, .inputMenu: 1])
+        try SystemIconController(store: s, journalURL: url).apply(hiding: [])
+        XCTAssertEqual(s.values, [.bluetooth: 18])
+        try SystemIconController(store: s, journalURL: url).apply(hiding: both)
+        try Data("{".utf8).write(to: url)
+        try Data("{".utf8).write(to: RecordFile<[String: Int]>(url: url).spare)
+        let c = SystemIconController(store: s, journalURL: url)
+        XCTAssertTrue(c.lostRecord)
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.values, [.bluetooth: 8], "no value is made up")
     }
 }

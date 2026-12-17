@@ -26,8 +26,6 @@ enum SystemIcon: String, CaseIterable {
     var hidden: Int { module == nil ? 0 : 8 }
     /// Always in the menu bar, not only while in use.
     var always: Int { module == nil ? 1 : 18 }
-    /// What to go back to when the earlier value is lost.
-    var usual: Int { self == .bluetooth ? 2 : module == nil ? 1 : Self.unset }
 
     /// Whether the value keeps it out of the menu bar.
     func isOff(_ value: Int) -> Bool { module == nil ? value == 0 : value == 8 || value == 24 }
@@ -72,20 +70,17 @@ struct SystemIconSettings: SystemIconStore {
 /// Hides the icons of macOS, or shows ones that are off, and puts them back as they were. Like `HideController`, it writes down each one first.
 final class SystemIconController {
     private let store: SystemIconStore
-    private let journalURL: URL
+    private let file: RecordFile<[String: Int]>
     /// The earlier value of every icon Menu Hike has changed.
     private(set) var journal: [String: Int]
-    private var isDamaged = false
+    let lostRecord: Bool
 
-    init(store: SystemIconStore, journalURL: URL, fallback: Set<String> = []) {
+    init(store: SystemIconStore, journalURL: URL) {
         self.store = store
-        self.journalURL = journalURL
-        let file = try? Data(contentsOf: journalURL)
-        let saved = file.flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) }
-        let damaged = file != nil && saved == nil
-        isDamaged = damaged
-        let chosen = SystemIcon.allCases.filter { damaged && fallback.contains($0.id) }
-        journal = saved ?? Dictionary(uniqueKeysWithValues: chosen.map { ($0.id, $0.usual) })
+        file = RecordFile(url: journalURL)
+        let saved = file.read()
+        journal = saved.value ?? [:]
+        lostRecord = saved.isLost
     }
 
     /// The icons to choose from, and whether the user has each one switched off.
@@ -126,12 +121,8 @@ final class SystemIconController {
     }
 
     private func save(_ values: [String: Int]) throws {
-        guard values != journal || isDamaged else { return }
-        do {
-            try FileManager.default.createDirectory(at: journalURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(values).write(to: journalURL, options: .atomic)
-        } catch { throw HideError.journalNotSaved }
+        guard values != journal else { return }
+        try file.write(values)
         journal = values
-        isDamaged = false
     }
 }

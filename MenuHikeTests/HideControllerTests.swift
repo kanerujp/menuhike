@@ -87,19 +87,70 @@ final class HideControllerTests: XCTestCase {
         XCTAssertEqual(s.state, ["a": true, "b": true])
     }
 
-    func testADamagedJournalFallsBackToTheChosenApps() throws {
-        let s = FakeStore([("a", true), ("off", false)])
-        try HideController(store: s, journalURL: url).apply(hiding: ["a"])
-        try Data("[\"a".utf8).write(to: url)
-        let c = HideController(store: s, journalURL: url, fallback: ["a"])
-        try c.apply(hiding: ["a"])
-        XCTAssertEqual(HideController(store: s, journalURL: url).journal, ["a"], "the journal is written anew")
+    private var lentURL: URL { url.deletingLastPathComponent().appending(path: "lent.json") }
+    private func damage(_ files: URL...) throws { for file in files { try Data("[\"a".utf8).write(to: file) } }
+
+    func testOneDamagedCopyOfARecordDoesNoHarm() throws {
+        let s = FakeStore([("a", true), ("b", true), ("off", false)])
+        var c = HideController(store: s, journalURL: url)
+        try c.apply(hiding: ["a", "off"])
+        try damage(url)
+        c = HideController(store: s, journalURL: url)
+        XCTAssertFalse(c.lostRecord)
+        XCTAssertEqual(c.journal, ["a"])
+        try c.apply(hiding: ["b"], lending: ["off"])
+        XCTAssertEqual(s.state, ["a": true, "b": false, "off": true])
+        try damage(RecordFile<[String]>(url: url).spare, lentURL)
+        c = HideController(store: s, journalURL: url)
+        XCTAssertFalse(c.lostRecord)
         try c.apply(hiding: [])
-        XCTAssertEqual(s.state, ["a": true, "off": false])
+        XCTAssertEqual(s.state, ["a": true, "b": true, "off": false])
     }
 
-    func testWithoutAJournalTheFallbackIsNotUsed() {
-        XCTAssertTrue(HideController(store: FakeStore([("a", false)]), journalURL: url, fallback: ["a"]).journal.isEmpty)
+    func testALostRecordIsReportedAndNothingIsGuessed() throws {
+        let s = FakeStore([("a", true), ("off", false)])
+        try HideController(store: s, journalURL: url).apply(hiding: ["a", "off"])
+        let spare = RecordFile<[String]>(url: url).spare
+        try damage(url, spare)
+        let c = HideController(store: s, journalURL: url)
+        XCTAssertTrue(c.lostRecord)
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": false, "off": false])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.appendingPathExtension("damaged").path))
+        XCTAssertFalse(HideController(store: s, journalURL: url).lostRecord, "told once")
+    }
+
+    func testNoRecordAtAllIsNotALoss() {
+        XCTAssertFalse(HideController(store: FakeStore([("a", false)]), journalURL: url).lostRecord)
+    }
+
+    func testAnAppAnotherProgramSwitchesOffMeanwhileIsNotOurs() throws {
+        let s = FakeStore([("a", true), ("b", true)]), c = HideController(store: s, journalURL: url)
+        var once = true
+        s.onRead = { if once { once = false; $0.data = FakeStore.encode([("a", false), ("b", true)]) } }
+        try c.apply(hiding: ["a"])
+        XCTAssertTrue(c.journal.isEmpty)
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": false, "b": true])
+    }
+
+    func testAnAppAnotherProgramSwitchesOnMeanwhileStaysOn() throws {
+        let s = FakeStore([("off", false)]), c = HideController(store: s, journalURL: url)
+        var once = true
+        s.onRead = { if once { once = false; $0.data = FakeStore.encode([("off", true)]) } }
+        try c.apply(hiding: [], lending: ["off"])
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["off": true])
+    }
+
+    func testEndingBetweenTheRecordAndTheSettingIsHarmless() throws {
+        let s = FakeStore([("a", true), ("off", false)])
+        s.refuseWrites = true
+        XCTAssertThrowsError(try HideController(store: s, journalURL: url).apply(hiding: ["a"]))
+        XCTAssertThrowsError(try HideController(store: s, journalURL: url).apply(hiding: [], lending: ["off"]))
+        s.refuseWrites = false
+        try HideController(store: s, journalURL: url).apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true, "off": false])
     }
 
     func testLendsAnAppTheUserTurnedOffAndPutsItBack() throws {
