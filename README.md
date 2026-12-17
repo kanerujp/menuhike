@@ -14,6 +14,10 @@ Menu Hike is still in development (0.1). There is no download yet, so you need t
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/panel-network-dark.png"><img src="docs/en/panel-network-light.png" width="260" align="top" alt="Network panel"></picture>
 </p>
 
+## Why I made this
+
+On a MacBook with a notch, the menu bar fills up quickly. Some apps that tidy it up ask for permission to control your Mac or see your screen. I use this every day and wanted one that doesn’t need that much access, so I made it.
+
 ## What it does
 
 - **Hides icons:** Click the “m” to hide or show the icons of the apps you choose. A solid “m” means they are hidden, and an outlined “m” means they are showing.
@@ -31,7 +35,8 @@ Menu Hike is available in English and Japanese.
 
 ## Requirements
 
-- macOS 27 or later
+- macOS 27 or later (tested with 27.3). On any other version, the app asks first whether to go on
+- No Screen Recording or Accessibility permission is needed
 - Xcode 27 to build (tested with 27.3)
 
 ## Build
@@ -58,14 +63,37 @@ To hide and show icons, Menu Hike changes the same setting as the switches in Sy
 
 - Before it changes anything, it records the apps and their original positions in `~/Library/Application Support/MenuHike/`.
 - When you first allow access, it saves a copy of the settings file in the `Backups` folder in the same place.
-- When you quit, hidden icons come back. If they don’t, for example after a force quit, open the app again and click the “m”.
-- It never touches apps that you turned off yourself in System Settings.
+- When you quit, hidden icons come back. They also come back after a force quit, and after a crash the app opens again. A power failure leaves no chance to do this, so open the app once more.
+- Icons you turned off in System Settings are shown only if you move them to “Usually Hidden”. They go back to off when the icons are hidden again and when you quit.
+- If you drag a gathered icon to the right of the “m” yourself, it stays there when the original order is restored.
 - If the settings file doesn’t look as expected, it changes nothing.
 
 The spacing is a macOS setting called `NSStatusItemSpacing`. It stays after you quit Menu Hike. To go back, click “Use Standard”, then “Apply”.
 
 - An app takes the new spacing when it starts. When you click “Apply”, the apps you selected quit normally and open again. Menu Hike never force quits them.
 - Security and VPN apps are not reopened.
+
+## Undoing everything
+
+### Before you delete the app
+
+The order and the spacing stay changed after you quit. Put them back first:
+
+1. In Icons, turn off “Keep hidden icons to the left of the “m””.
+2. In Spacing, click “Use Standard”, then “Apply”.
+3. In General, turn off “Open Menu Hike at login”.
+4. Right-click the “m” and choose “Restore Icons and Quit”.
+5. Delete the app and `~/Library/Application Support/MenuHike/`.
+
+### If the app won’t open
+
+- **Icons that are still hidden:** turn them on in System Settings > Menu Bar.
+- **Order:** hold ⌘ and drag the icons.
+- **Spacing:** run this in Terminal, then reopen your apps.
+
+```bash
+defaults -currentHost delete -g NSStatusItemSpacing
+```
 
 ## Network use
 

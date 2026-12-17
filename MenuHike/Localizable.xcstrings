@@ -511,6 +511,16 @@
         }
       }
     },
+    "It was last tested with macOS %@. If icons stay hidden, you can turn them on in System Settings › Menu Bar." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認済みなのはmacOS %@です。アイコンが隠れたままになったときは、システム設定の「メニューバー」でオンにできます。"
+          }
+        }
+      }
+    },
     "It won’t open by itself for now. Some icons are still hidden. You can turn them on in System Settings › Menu Bar." : {
       "localizations" : {
         "ja" : {
@@ -657,6 +667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu Hikeは情報を集めません。外部と通信するのは、外部IPを調べるときだけです。「使用状況」でオフにできます。"
+          }
+        }
+      }
+    },
+    "Menu Hike hasn’t been tested with macOS %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS %@では、まだ動作を確認していません"
           }
         }
       }
@@ -867,6 +887,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu Hikeを終了"
+          }
+        }
+      }
+    },
+    "Quit Without Changes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何も変えずに終了"
           }
         }
       }
@@ -1287,6 +1317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用状況"
+          }
+        }
+      }
+    },
+    "Use Anyway" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このまま使う"
           }
         }
       }

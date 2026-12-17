@@ -508,6 +508,13 @@ enum SettingsPreview {
             }
         }
         renderBar(to: folder.appending(path: "bar.png"))
+        let alert = UntestedSystemAlert.make(OperatingSystemVersion(majorVersion: 27, minorVersion: 4, patchVersion: 0))
+        alert.window.appearance = NSAppearance(named: .aqua)
+        alert.layout()
+        if let view = alert.window.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "untested.png"))
+        }
         renderPanels(to: folder)
     }
 

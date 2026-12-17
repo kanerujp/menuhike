@@ -21,6 +21,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         terminate?.setEventHandler { [weak self] in self?.endsQuietly = true; NSApp.terminate(nil) }
         terminate?.resume()
 
+        // Quitting still puts back anything left hidden by an earlier run.
+        guard UntestedSystemAlert.allows() else { return NSApp.terminate(nil) }
+
         let mark = MarkItem()
         mark.onClick = { [weak self] in self?.markClicked() }
         mark.onSettings = { [weak self] in self?.showSettings() }

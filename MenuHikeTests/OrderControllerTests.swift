@@ -90,6 +90,49 @@ final class OrderControllerTests: XCTestCase {
         XCTAssertTrue(again.movedItems.isEmpty)
     }
 
+    func testAnIconTheUserMovedSinceStaysThere() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive", "zoom"])
+        s.places!["status:drive::Item-0"] = 40
+        try c.arrange(hidden: ["zoom"])
+        XCTAssertEqual(s.places!["status:drive::Item-0"], 40)
+        s.places!["status:zoom::Item-0"] = 30
+        try OrderController(store: s, journalURL: url).restore()
+        XCTAssertEqual(s.places, start.merging(["status:drive::Item-0": 40, "status:zoom::Item-0": 30]) { $1 })
+    }
+
+    func testNewNumbersFromMacOSAreNotAMove() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive", "zoom"])
+        for (item, place) in s.places! where place > 0 { s.places![item] = place + 7.5 }
+        try c.arrange(hidden: ["zoom"])
+        XCTAssertEqual(s.places!["status:drive::Item-0"], 100)
+        // The mark can be measured again while the hidden icons keep their old numbers.
+        s.places![mark] = 900
+        try c.restore()
+        XCTAssertEqual(s.places![mark], 200)
+    }
+
+    func testAHiddenIconLeftBehindByTheMarkStillGoesBack() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive"])
+        s.places![mark] = 900
+        try c.restore()
+        XCTAssertEqual(s.places, start)
+    }
+
+    func testARecordFromAnEarlierVersionStillWorks() throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"{"status:drive::Item-0":{"place":100},"status:MenuHike::MenuHikeMark":{"place":200}}"#.utf8).write(to: url)
+        let s = FakeOrder(start.merging(["status:drive::Item-0": 340, mark: 320]) { $1 })
+        let c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive"])
+        XCTAssertEqual(s.writes, 0)
+        s.places!["status:drive::Item-0"] = 40
+        try c.restore()
+        XCTAssertEqual(s.places!["status:drive::Item-0"], 40)
+    }
+
     func testWithoutAccessNothingIsRecorded() {
         let c = OrderController(store: FakeOrder(nil), journalURL: url)
         XCTAssertThrowsError(try c.arrange(hidden: ["drive"])) { XCTAssertEqual($0 as? OrderError, .noAccess) }

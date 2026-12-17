@@ -40,7 +40,11 @@ final class OrderController {
     static let markSuffix = "::MenuHikeMark"
     private static let gap = 20.0
 
-    private struct Origin: Codable { var place: Double? }
+    private struct Origin: Codable {
+        var place: Double?
+        /// Where Menu Hike put it. nil in records from before this was kept.
+        var put: Double?
+    }
     private let store: ItemOrderStore
     private let journalURL: URL
     private var journal: [String: Origin]
@@ -71,7 +75,7 @@ final class OrderController {
         }
 
         var changes: [String: Double?] = [:]
-        for (item, origin) in journal where item != mark && !items.contains(item) {
+        for (item, origin) in journal where item != mark && !items.contains(item) && !isMovedByUser(item, in: places) {
             changes[item] = .some(origin.place)
             places[item] = origin.place
         }
@@ -83,7 +87,10 @@ final class OrderController {
             for (n, item) in ([mark] + items).enumerated() { changes[item] = .some(edge + Self.gap * Double(n + 1)) }
         }
         var next = journal.filter { $0.key == mark || items.contains($0.key) }
-        for item in [mark] + items where next[item] == nil { next[item] = Origin(place: places[item]) }
+        for item in [mark] + items {
+            if next[item] == nil { next[item] = Origin(place: places[item]) }
+            if let put = changes[item] ?? nil { next[item]?.put = put } else if next[item]?.put == nil { next[item]?.put = places[item] }
+        }
         try apply(changes, then: next)
     }
 
@@ -97,10 +104,19 @@ final class OrderController {
         _ = store.write([item: .some((mark.value + neighbour) / 2)])
     }
 
-    /// Puts every moved item back where it was.
+    /// Puts every moved item back where it was, except those the user has moved since.
     func restore() throws {
         guard !journal.isEmpty else { return }
-        try apply(journal.mapValues(\.place), then: [:])
+        guard let places = store.read() else { throw OrderError.noAccess }
+        try apply(journal.filter { !isMovedByUser($0.key, in: places) }.mapValues(\.place), then: [:])
+    }
+
+    /// Dragged out from among the hidden icons, to the right of the mark. A different number alone says nothing,
+    /// because macOS measures the visible icons again and stores new ones.
+    private func isMovedByUser(_ item: String, in places: [String: Double]) -> Bool {
+        guard let put = journal[item]?.put, let now = places[item], now != put,
+              let mark = places.first(where: { $0.key.hasSuffix(Self.markSuffix) }) else { return false }
+        return now < mark.value
     }
 
     private func apply(_ changes: [String: Double?], then next: [String: Origin]) throws {
