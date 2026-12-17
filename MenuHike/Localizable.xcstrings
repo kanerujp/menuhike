@@ -71,6 +71,16 @@
         }
       }
     },
+    "Add" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        }
+      }
+    },
     "All open apps have the current spacing." : {
       "localizations" : {
         "ja" : {
@@ -261,6 +271,26 @@
         }
       }
     },
+    "Empty Icon" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空のアイコン"
+          }
+        }
+      }
+    },
+    "Empty Icons" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空のアイコン"
+          }
+        }
+      }
+    },
     "Everything is hidden" : {
       "localizations" : {
         "ja" : {
@@ -397,6 +427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直近5分"
+          }
+        }
+      }
+    },
+    "Leaves a gap where you want one. While this window is open you can see its outline. To move it, hold ⌘ and drag it in the menu bar." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きなところに、すき間を作れます。この画面を開いている間は枠が見えるので、メニューバーで⌘を押しながらドラッグして動かします。"
           }
         }
       }
@@ -657,6 +697,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "受信には、アップデートなど、macOS自身の通信が入らないことがあります。"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り除く"
           }
         }
       }
@@ -1037,6 +1087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "終了を待っています…"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幅"
           }
         }
       }

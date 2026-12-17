@@ -51,6 +51,8 @@ final class AppModel {
     private(set) var loginItem = SMAppService.Status.notRegistered
     private(set) var spacing = Spacing.standard
     var draftSpacing = Spacing.standard
+    private(set) var spacers: [EmptyIcon] = []
+    var draftSpacers: [EmptyIcon] = []
     private(set) var spacingRows: [SpacingRow] = []
     /// The apps to reopen with Apply.
     var reopens: Set<String> = []
@@ -64,10 +66,10 @@ final class AppModel {
     @ObservationIgnored private let order: OrderController?
     @ObservationIgnored private let spacingStore: SpacingStore?
     @ObservationIgnored private let log = Logger(subsystem: "jp.kaneru.menuhike", category: "hide")
-    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt", lookKey = "look"
+    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt", lookKey = "look", spacersKey = "spacers"
     static let folder = URL.applicationSupportDirectory.appending(path: "MenuHike")
 
-    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress || draftSpacing != spacing }
+    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress || draftSpacing != spacing || draftSpacers != spacers }
 
     init() {
         look = UserDefaults.standard.string(forKey: Self.lookKey).flatMap(Look.init) ?? .system
@@ -87,15 +89,18 @@ final class AppModel {
         draftGathers = gathers
         showsExternalAddress = UserDefaults.standard.object(forKey: Self.externalKey) as? Bool ?? true
         draftExternalAddress = showsExternalAddress
+        spacers = EmptyIcon.decode(UserDefaults.standard.array(forKey: Self.spacersKey) as? [[Int]] ?? [])
+        draftSpacers = spacers
     }
 
     /// For rendering the window without touching the Mac's settings.
-    init(sample rows: [AppRow], hidden: Set<String>, draft: Set<String>, stats: Set<StatKind> = [], spacing: (Int, Int, [SpacingRow]) = (16, 16, []), hasAccess: Bool) {
+    init(sample rows: [AppRow], hidden: Set<String>, draft: Set<String>, stats: Set<StatKind> = [], spacing: (Int, Int, [SpacingRow]) = (16, 16, []), spacers: [EmptyIcon] = [], hasAccess: Bool) {
         controller = nil
         spacingStore = nil
         order = nil
         self.rows = rows; applied = hidden; self.draft = draft; self.stats = stats; draftStats = stats; self.hasAccess = hasAccess
         (self.spacing, draftSpacing, spacingRows) = spacing
+        self.spacers = spacers; draftSpacers = spacers
         reopens = Set(spacingRows.filter { $0.kind == .menuBarOnly }.map(\.id))
     }
 
@@ -224,11 +229,17 @@ final class AppModel {
         }
     }
 
-    func discardDraft() { draftSpacing = spacing; draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
+    func discardDraft() { draftSpacing = spacing; draftSpacers = spacers; draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
 
     func applyDraft() {
         problem = nil
         defer { applySpacing() }
+        if draftSpacers != spacers {
+            for new in draftSpacers where !spacers.contains(where: { $0.id == new.id }) { order?.place(EmptyIconItems.name(new.id)) }
+            spacers = draftSpacers
+            UserDefaults.standard.set(EmptyIcon.encode(spacers), forKey: Self.spacersKey)
+            onChange()
+        }
         if draftStats != stats || draftExternalAddress != showsExternalAddress {
             stats = draftStats
             showsExternalAddress = draftExternalAddress

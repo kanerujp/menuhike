@@ -173,9 +173,43 @@ struct SettingsView: View {
                 if model.hasAccess { reopening } else {
                     Text("To choose which apps to reopen, allow access to the file in Icons first.").font(.callout).foregroundStyle(.secondary)
                 }
+                emptyIcons
             }
             .padding(20)
         }
+    }
+
+    private var emptyIcons: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Empty Icons").font(.headline)
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach($model.draftSpacers) { $spacer in
+                    HStack(spacing: 12) {
+                        Image(nsImage: EmptyIconItems.outline(CGFloat(spacer.width))).foregroundStyle(.secondary)
+                            .frame(width: CGFloat(EmptyIcon.widths.upperBound))
+                        Slider(value: Binding { Double(spacer.width) } set: { spacer.width = Int($0) },
+                               in: Double(EmptyIcon.widths.lowerBound)...Double(EmptyIcon.widths.upperBound), step: Double(EmptyIcon.step))
+                            .accessibilityLabel("Width")
+                        Text(spacer.width, format: .number).monospacedDigit().frame(width: 24, alignment: .trailing)
+                        Button { model.draftSpacers.removeAll { $0.id == spacer.id } } label: {
+                            Label("Remove", systemImage: "minus.circle").labelStyle(.iconOnly)
+                        }
+                        .buttonStyle(.borderless).help("Remove")
+                    }
+                }
+                if !model.draftSpacers.isEmpty { Divider() }
+                HStack {
+                    Text("Leaves a gap where you want one. While this window is open you can see its outline. To move it, hold ⌘ and drag it in the menu bar.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 12)
+                    Button("Add") { EmptyIcon.next(after: model.draftSpacers).map { model.draftSpacers.append($0) } }
+                        .controlSize(.small).disabled(EmptyIcon.next(after: model.draftSpacers) == nil)
+                }
+            }
+            .padding(14)
+            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+        }
+        .padding(.top, 6)
     }
 
     /// Looks like part of a menu bar, with the spacing being chosen.
@@ -432,6 +466,7 @@ enum SettingsPreview {
             ("usage", AppModel(sample: rows, hidden: [], draft: [], stats: [.cpu, .memory, .network], hasAccess: true)),
             ("spacing", AppModel(sample: rows, hidden: [], draft: [], spacing: (16, 10, spacingRows), hasAccess: true)),
             ("spacing-behind", AppModel(sample: rows, hidden: [], draft: [], spacing: (10, 10, spacingRows), hasAccess: true)),
+            ("spacing-empty", AppModel(sample: rows, hidden: [], draft: [], spacing: (10, 10, []), spacers: [EmptyIcon(id: 1, width: 12), EmptyIcon(id: 2, width: 40)], hasAccess: true)),
             ("general", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("about", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("access", AppModel(sample: [], hidden: [], draft: [], hasAccess: false)),

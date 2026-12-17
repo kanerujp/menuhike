@@ -84,6 +84,16 @@ final class OrderController {
         try apply(changes, then: next)
     }
 
+    /// Puts a new item of ours just to the right of the mark, unless it already has a place.
+    /// Left alone, macOS would put it at the far left, among the hidden icons.
+    func place(_ name: String) {
+        guard let places = store.read(), let mark = places.first(where: { $0.key.hasSuffix(Self.markSuffix) }) else { return }
+        let item = mark.key.dropLast(Self.markSuffix.count) + "::" + name
+        guard places[item] == nil else { return }
+        let neighbour = places.values.filter { $0 < mark.value }.max() ?? 0
+        _ = store.write([item: .some((mark.value + neighbour) / 2)])
+    }
+
     /// Puts every moved item back where it was.
     func restore() throws {
         guard !journal.isEmpty else { return }

@@ -1,10 +1,11 @@
 import AppKit
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let model = AppModel()
     private var mark: MarkItem?
     private let stats = StatItems()
+    private let spacers = EmptyIconItems()
     private var window: NSWindow?
     private var terminate: DispatchSourceSignal?
 
@@ -49,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         stats.spacing = model.spacing
         mark?.spacing = model.spacing
         stats.show(model.stats)
+        spacers.show(model.spacers)
         mark?.isShowing = !(model.isHiding || !model.hasAccess)
     }
 
@@ -59,15 +61,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             w.title = "Menu Hike"
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.isReleasedWhenClosed = false
+            w.delegate = self
             w.appearance = model.look.appearance
             w.setContentSize(NSSize(width: 560, height: 560))
             w.center()
             window = w
         }
+        spacers.isOutlined = true
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
     }
+
+    func windowWillClose(_ notification: Notification) { spacers.isOutlined = false }
 
     /// Not shown while the app is an accessory, but it makes ⌘W and ⌘Q work in the settings window.
     private func makeMenu() -> NSMenu {

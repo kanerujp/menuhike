@@ -30,6 +30,30 @@ final class OrderControllerTests: XCTestCase {
         XCTAssertEqual(s.places!["module:Clock"], 0)
     }
 
+    func testANewItemOfOursStartsJustRightOfTheMark() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive"])
+        c.place("MenuHike.spacer.1")
+        XCTAssertEqual(s.bar.prefix(3), ["status:drive::Item-0", mark, "status:MenuHike::MenuHike.spacer.1"])
+        let writes = s.writes
+        try c.arrange(hidden: ["drive"])
+        XCTAssertEqual(s.writes, writes, "The new item mustn’t push the mark aside")
+    }
+
+    func testAnItemOfOursTheUserMovedKeepsItsPlace() {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        c.place("MenuHike.cpu")
+        XCTAssertEqual(s.places!, start)
+        c.place("MenuHike.spacer.1"); s.places!["status:MenuHike::MenuHike.spacer.1"] = 50; c.place("MenuHike.spacer.1")
+        XCTAssertEqual(s.places!["status:MenuHike::MenuHike.spacer.1"], 50)
+    }
+
+    func testPlacingWithoutAccessDoesNothing() {
+        let s = FakeOrder(nil)
+        OrderController(store: s, journalURL: url).place("MenuHike.spacer.1")
+        XCTAssertEqual(s.writes, 0)
+    }
+
     func testDoesNothingWhenAlreadyInPlace() throws {
         let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
         try c.arrange(hidden: ["drive"])

@@ -19,6 +19,7 @@ Menu Hike is still in development (0.1). There is no download yet, so you need t
 - **Hides icons:** Click the “m” to hide or show the icons of the apps you choose. A solid “m” means they are hidden, and an outlined “m” means they are showing.
 - **Keeps them together:** Hidden icons are gathered to the left of the “m”. Turn this off to go back to the original order.
 - **Changes the spacing:** Icons can sit closer together than the macOS standard.
+- **Adds gaps:** Put empty icons of any width between the others, to separate them into groups.
 - **Shows usage:** Choose from CPU, GPU, memory and network to show in the menu bar.
 - **Shows the details:** Click a number to see the last 5 minutes, the top processes, what is using memory, your local and external IP addresses, and more.
 - **General settings:** Choose whether to open Menu Hike at login, and whether it looks light, dark or the same as the system.
@@ -90,7 +91,6 @@ Comments and commit messages are partly in Japanese.
 
 ## Planned
 
-- An empty icon with an adjustable width (spacer)
 - Hiding icons again automatically after a set time
 
 ## License
