@@ -46,8 +46,21 @@ nonisolated enum SystemStats {
         return Double(100 - free) / 100
     }
 
-    /// App memory + wired + compressed, the same sum Activity Monitor calls "memory used".
-    static func memoryUsage() -> Double? {
+    struct Memory: Equatable {
+        var app: Double, wired: Double, compressed: Double, total: Double
+        /// The same sum Activity Monitor calls "memory used".
+        var used: Double { app + wired + compressed }
+    }
+
+    static func memoryUsage() -> Double? { memory().map { min(1, max(0, $0.used / $0.total)) } }
+
+    static func swapUsed() -> Double? {
+        var swap = xsw_usage(), size = MemoryLayout<xsw_usage>.size
+        return sysctlbyname("vm.swapusage", &swap, &size, nil, 0) == 0 ? Double(swap.xsu_used) : nil
+    }
+
+    /// In bytes.
+    static func memory() -> Memory? {
         var v = vm_statistics64()
         var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.size / MemoryLayout<integer_t>.size)
         let host = mach_host_self()
@@ -56,8 +69,9 @@ nonisolated enum SystemStats {
             $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { host_statistics64(host, HOST_VM_INFO64, $0, &count) }
         }
         guard ok == KERN_SUCCESS else { return nil }
-        let pages = Double(v.internal_page_count) - Double(v.purgeable_count) + Double(v.wire_count) + Double(v.compressor_page_count)
-        return min(1, max(0, pages * Double(getpagesize()) / Double(ProcessInfo.processInfo.physicalMemory)))
+        let page = Double(getpagesize())
+        return Memory(app: max(0, Double(v.internal_page_count) - Double(v.purgeable_count)) * page, wired: Double(v.wire_count) * page,
+                      compressed: Double(v.compressor_page_count) * page, total: Double(ProcessInfo.processInfo.physicalMemory))
     }
 
     struct Traffic: Equatable { var received: UInt64 = 0; var sent: UInt64 = 0 }

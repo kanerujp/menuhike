@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mark.onClick = { [weak self] in self?.markClicked() }
         mark.onSettings = { [weak self] in self?.showSettings() }
         self.mark = mark
-        stats.onClick = { [weak self] in self?.showSettings() }
+        stats.onSettings = { [weak self] in self?.showSettings() }
         model.onChange = { [weak self] in self?.refresh() }
         model.start()
         refresh()
@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refresh() {
+        stats.showsExternalAddress = model.showsExternalAddress
         stats.show(model.stats)
         mark?.isShowing = !(model.isHiding || !model.hasAccess)
     }

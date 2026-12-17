@@ -86,8 +86,10 @@ enum StatDrawing {
 
 /// One menu bar item per number, so each can be ⌘-dragged where the user wants it.
 final class StatItems: NSObject {
-    var onClick: () -> Void = {}
+    var onSettings: () -> Void = {} { didSet { panel.onSettings = onSettings } }
+    var showsExternalAddress = true { didSet { panel.showsExternalAddress = showsExternalAddress } }
     private let sampler = StatsSampler()
+    private lazy var panel = StatPanel(sampler: sampler)
     private var items: [StatKind: NSStatusItem] = [:]
     /// What each item says now. Redrawing an item is the costly part, so it only happens when this changes.
     private var spoken: [StatKind: String] = [:]
@@ -104,7 +106,7 @@ final class StatItems: NSObject {
                 let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
                 item.autosaveName = "MenuHike.\(kind.rawValue)"
                 item.button?.target = self
-                item.button?.action = #selector(click)
+                item.button?.action = #selector(click(_:))
                 item.button?.image = StatDrawing.image(kind, StatsReading())
                 items[kind] = item
             }
@@ -113,9 +115,13 @@ final class StatItems: NSObject {
         sampler.show(kinds)
     }
 
-    @objc private func click() { onClick() }
+    @objc private func click(_ sender: NSStatusBarButton) {
+        guard let kind = items.first(where: { $0.value.button === sender })?.key else { return }
+        panel.toggle(kind, from: sender)
+    }
 
     private func update(_ r: StatsReading) {
+        panel.update()
         for (kind, item) in items where sampler.kinds.contains(kind) {
             let text = switch kind {
             case .cpu: "CPU \(StatText.percent(r.cpu))"

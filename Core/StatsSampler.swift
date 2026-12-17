@@ -10,9 +10,18 @@ struct StatsReading: Equatable {
     var received: Double?, sent: Double?
 }
 
+struct StatsPoint: Equatable, Identifiable {
+    let time: Date
+    let reading: StatsReading
+    var id: Date { time }
+}
+
 /// Reads only what is shown, every `interval` seconds.
 @MainActor final class StatsSampler {
-    static let interval: TimeInterval = 5
+    static let interval: TimeInterval = 5, fastInterval: TimeInterval = 2, span: TimeInterval = 300
+    /// Quicker while a panel is open.
+    var isFast = false { didSet { if isFast != oldValue, timer != nil { schedule(after: isFast ? 0.5 : Self.interval) } } }
+    private(set) var history: [StatsPoint] = []
     var onReading: (StatsReading) -> Void = { _ in }
     private(set) var kinds: Set<StatKind> = []
     private var timer: Timer?
@@ -28,13 +37,18 @@ struct StatsReading: Equatable {
         if !new.contains(.network) { connections = nil }
         guard !new.isEmpty else { return }
         // CPU and network need two readings, so take the second one early instead of showing "–" for a whole interval.
-        let t = Timer(fire: .now + 1, interval: Self.interval, repeats: true) { [weak self] _ in
+        schedule(after: 1)
+        sample()
+    }
+
+    private func schedule(after delay: TimeInterval) {
+        timer?.invalidate()
+        let t = Timer(fire: .now + delay, interval: isFast ? Self.fastInterval : Self.interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.sample() }
         }
         t.tolerance = 0.5
         RunLoop.main.add(t, forMode: .common)
         timer = t
-        sample()
     }
 
     func stop() { show([]) }
@@ -48,6 +62,9 @@ struct StatsReading: Equatable {
         if kinds.contains(.gpu) { r.gpu = SystemStats.gpuUsage() }
         if kinds.contains(.memory) { r.memory = SystemStats.memoryUsage() }
         if kinds.contains(.network), let now = SystemStats.interfaceTraffic() { sampleNetwork(now, into: &r) }
+        let now = Date.now
+        history.removeAll { $0.time < now - Self.span - Self.interval }
+        history.append(StatsPoint(time: now, reading: r))
         onReading(r)
     }
 
@@ -75,6 +92,12 @@ struct StatsReading: Equatable {
 
 nonisolated enum StatText {
     static func percent(_ value: Double?) -> String { value.map { "\(Int(($0 * 100).rounded()))%" } ?? "–" }
+
+    /// Memory sizes, in the units macOS uses for memory (1 GB = 1024 MB).
+    static func bytes(_ bytes: Double) -> String {
+        let mb = max(0, bytes) / 1_048_576
+        return mb < 999.5 ? "\(Int(mb.rounded())) MB" : String(format: "%.1f GB", mb / 1024)
+    }
 
     /// Short and steady: whole KB below 1 MB, one decimal up to 100 MB.
     static func rate(_ bytes: Double?) -> String {

@@ -60,4 +60,25 @@ final class OrderControllerTests: XCTestCase {
         XCTAssertThrowsError(try c.arrange(hidden: ["drive"])) { XCTAssertEqual($0 as? OrderError, .noAccess) }
         XCTAssertTrue(c.movedItems.isEmpty)
     }
+
+    func testIconsDrawnByAHelperAreMoved() throws {
+        let s = FakeOrder(start.merging(["status:eset.agent::Item-0": 150]) { $1 })
+        // Earlier versions wrote an entry under the app's own name.
+        try OrderController(store: s, journalURL: url).arrange(hidden: ["eset"])
+        XCTAssertNotNil(s.places!["status:eset::Item-0"])
+        let owners = ["eset": ["eset.agent"]], c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["eset"], owners: owners)
+        XCTAssertEqual(s.bar.first, "status:eset.agent::Item-0")
+        XCTAssertNil(s.places!["status:eset::Item-0"])
+        try c.arrange(hidden: [], owners: owners)
+        XCTAssertEqual(s.places!["status:eset.agent::Item-0"], 150)
+    }
+
+    func testOwnersAreReadFromTheList() throws {
+        let list: [Any] = [["bundle": ["_0": "eset"]], ["isAllowed": true, "menuItemLocations": [["bundle": ["_0": "eset.agent"]]]],
+                           ["bundle": ["_0": "istat"]], ["isAllowed": true, "menuItemLocations": [["adhocBinary": ["_0": ["relative": "file:///A/iStat%20Menus%20Menubar"]]], ["bundle": ["_0": "istat"]]]],
+                           ["bundle": ["_0": "plain"]], ["isAllowed": true]]
+        let data = try PropertyListSerialization.data(fromPropertyList: list, format: .binary, options: 0)
+        XCTAssertEqual(AppListCodec.apps(in: data)?.map(\.owners), [["eset.agent"], ["iStat Menus Menubar", "istat"], ["plain"]])
+    }
 }

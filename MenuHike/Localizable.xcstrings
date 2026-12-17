@@ -1,476 +1,686 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%@ (not running)": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（起動していません）"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (not running)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（起動していません）"
           }
         }
       }
     },
-    "Allow": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "許可"
+    "5 min ago" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5分前"
           }
         }
       }
     },
-    "Always Shown": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "いつも出す"
+    "Activity Monitor" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクティビティモニタ"
           }
         }
       }
     },
-    "Apply": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "反映"
+    "Allow" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可"
           }
         }
       }
     },
-    "Choose File…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイルを選ぶ…"
+    "Always Shown" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつも出す"
           }
         }
       }
     },
-    "Click icons above, or drag them here, to hide them": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隠したいアイコンを、上からクリックかドラッグで入れてください"
+    "App Memory" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ"
           }
         }
       }
     },
-    "Click to hide the icons": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クリックでアイコンを隠す"
+    "Apply" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反映"
           }
         }
       }
     },
-    "Click to show the hidden icons": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クリックで隠したアイコンを出す"
+    "Available" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空き"
           }
         }
       }
     },
-    "Close": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "閉じる"
+    "Choose File…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを選ぶ…"
           }
         }
       }
     },
-    "Dimmed apps aren’t running": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "薄く見えるアプリは、起動していません"
+    "Click icons above, or drag them here, to hide them" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠したいアイコンを、上からクリックかドラッグで入れてください"
           }
         }
       }
     },
-    "Discard Changes": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "変更を取り消す"
+    "Click to hide the icons" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリックでアイコンを隠す"
           }
         }
       }
     },
-    "Everything is hidden": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて隠します"
+    "Click to show the hidden icons" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリックで隠したアイコンを出す"
           }
         }
       }
     },
-    "First, allow access to one file": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最初に、ファイルを1つだけ許可してください"
+    "Close" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
           }
         }
       }
     },
-    "Hiding": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "非表示中"
+    "Compressed" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圧縮"
           }
         }
       }
     },
-    "How busy the GPU is": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GPUの使用率"
+    "Copy" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー"
           }
         }
       }
     },
-    "How busy the Mac’s CPU is": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac全体のCPUの使用率"
+    "Dimmed apps aren’t running" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薄く見えるアプリは、起動していません"
           }
         }
       }
     },
-    "Icons": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アイコン"
+    "Discard Changes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更を取り消す"
           }
         }
       }
     },
-    "Keep hidden icons to the left of the “m”": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隠すアイコンを「m」の左にまとめる"
+    "Everything is hidden" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて隠します"
           }
         }
       }
     },
-    "Memory": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモリ"
+    "External IP" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部IP"
           }
         }
       }
     },
-    "Memory %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモリ %@"
+    "First, allow access to one file" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初に、ファイルを1つだけ許可してください"
           }
         }
       }
     },
-    "Menu Hike uses one macOS settings file to show and hide menu bar icons. It changes only the switches of the apps you choose.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニューバーのアイコンを出し入れするために、macOSの設定ファイルを1つ使います。変えるのは、あとで選ぶアプリの表示スイッチだけです。"
+    "Hiding" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示中"
           }
         }
       }
     },
-    "Moves it to Always Shown": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "いつも出す側に移します"
+    "How busy the GPU is" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPUの使用率"
           }
         }
       }
     },
-    "Moves it to Usually Hidden": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ふだんは隠す側に移します"
+    "How busy the Mac’s CPU is" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac全体のCPUの使用率"
           }
         }
       }
     },
-    "Network": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通信量"
+    "Icons" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコン"
           }
         }
       }
     },
-    "Nothing was changed, because Menu Hike couldn’t save its record.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録を保存できなかったので、何も変えていません。"
+    "Keep hidden icons to the left of the “m”" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠すアイコンを「m」の左にまとめる"
           }
         }
       }
     },
-    "Off in System Settings": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "システム設定でオフ"
+    "Last 5 minutes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近5分"
           }
         }
       }
     },
-    "Puts the “m” to the left of the icons that stay visible. Turn this off to go back to the original order.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「m」を、出しておくアイコンの左端に置きます。オフにすると元の並びに戻ります。"
+    "Local IP" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内部IP"
           }
         }
       }
     },
-    "Quit Menu Hike": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu Hikeを終了"
+    "macOS seems to store this setting differently now. To be safe, nothing was changed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSの設定の形が変わったようです。安全のため、何も変えていません。"
           }
         }
       }
     },
-    "Restore Icons and Quit": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "元に戻して終了"
+    "Measuring…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計測中…"
           }
         }
       }
     },
-    "Select “%@”, then click Allow": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「%@」を選んで「許可」を押してください"
+    "Memory" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリ"
           }
         }
       }
     },
-    "Sending %@, receiving %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "送信 %1$@、受信 %2$@"
+    "Memory %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリ %@"
           }
         }
       }
     },
-    "Sending speed above, receiving speed below": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上が送信、下が受信の速さ"
+    "Memory Pressure" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリプレッシャー"
           }
         }
       }
     },
-    "Settings…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定…"
+    "Menu Hike uses one macOS settings file to show and hide menu bar icons. It changes only the switches of the apps you choose." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーのアイコンを出し入れするために、macOSの設定ファイルを1つ使います。変えるのは、あとで選ぶアプリの表示スイッチだけです。"
           }
         }
       }
     },
-    "Share of memory in use": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使っているメモリの割合"
+    "Moves it to Always Shown" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつも出す側に移します"
           }
         }
       }
     },
-    "Show in the Menu Bar": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニューバーに出す項目"
+    "Moves it to Usually Hidden" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ふだんは隠す側に移します"
           }
         }
       }
     },
-    "Showing": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "表示中"
+    "Network" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信量"
           }
         }
       }
     },
-    "Stopped, because a backup copy couldn’t be saved.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "控えを保存できなかったので、中止しました。"
+    "Nothing was changed, because Menu Hike couldn’t save its record." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を保存できなかったので、何も変えていません。"
           }
         }
       }
     },
-    "That’s a different file. Choose “%@”.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "違うファイルが選ばれました。「%@」を選んでください。"
+    "Now" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在"
           }
         }
       }
     },
-    "The file couldn’t be read. Choose it again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイルを読めませんでした。もう一度選んでください。"
+    "Off in System Settings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定でオフ"
           }
         }
       }
     },
-    "The icons couldn’t be rearranged. You can move them yourself by holding ⌘ and dragging.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "並べ替えができませんでした。アイコンの位置は、⌘を押しながらドラッグして直せます。"
+    "Opening the network panel asks country.is for your address and country. Nothing else is sent." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信量のパネルを開くと、country.isに問い合わせてアドレスと国を調べます。Macやアプリの情報は送りません。"
           }
         }
       }
     },
-    "The icons couldn’t be switched. Wait a moment, then try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切り替えられませんでした。少し待って、もう一度試してください。"
+    "Puts the “m” to the left of the icons that stay visible. Turn this off to go back to the original order." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「m」を、出しておくアイコンの左端に置きます。オフにすると元の並びに戻ります。"
           }
         }
       }
     },
-    "The settings file can’t be read. Allow access again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定ファイルを読めません。もう一度、許可してください。"
+    "Quit Menu Hike" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Hikeを終了"
           }
         }
       }
     },
-    "To reorder these, hold ⌘ and drag them in the menu bar.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "並べ替えは、メニューバーで⌘を押しながらドラッグします。"
+    "Receiving" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信"
           }
         }
       }
     },
-    "Usage": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使用状況"
+    "Receiving may not include macOS itself, such as its updates." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信には、アップデートなど、macOS自身の通信が入らないことがあります。"
           }
         }
       }
     },
-    "Usually Hidden": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ふだんは隠す"
+    "Restore Icons and Quit" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元に戻して終了"
           }
         }
       }
     },
-    "You have changes to apply": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ反映していない変更があります"
+    "Select “%@”, then click Allow" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を選んで「許可」を押してください"
           }
         }
       }
     },
-    "macOS seems to store this setting differently now. To be safe, nothing was changed.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOSの設定の形が変わったようです。安全のため、何も変えていません。"
+    "Sending" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信"
+          }
+        }
+      }
+    },
+    "Sending %@, receiving %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信 %1$@、受信 %2$@"
+          }
+        }
+      }
+    },
+    "Sending speed above, receiving speed below" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上が送信、下が受信の速さ"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定…"
+          }
+        }
+      }
+    },
+    "Share of memory in use" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使っているメモリの割合"
+          }
+        }
+      }
+    },
+    "Show in the Menu Bar" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーに出す項目"
+          }
+        }
+      }
+    },
+    "Show the external IP address" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部IPを表示する"
+          }
+        }
+      }
+    },
+    "Showing" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示中"
+          }
+        }
+      }
+    },
+    "Some macOS processes, such as WindowServer, aren’t included in the list of top processes." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「上位のプロセス」には、WindowServerなど、macOSの一部の処理は入りません。"
+          }
+        }
+      }
+    },
+    "Stopped, because a backup copy couldn’t be saved." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控えを保存できなかったので、中止しました。"
+          }
+        }
+      }
+    },
+    "Swap Used" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワップ"
+          }
+        }
+      }
+    },
+    "That’s a different file. Choose “%@”." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "違うファイルが選ばれました。「%@」を選んでください。"
+          }
+        }
+      }
+    },
+    "The file couldn’t be read. Choose it again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを読めませんでした。もう一度選んでください。"
+          }
+        }
+      }
+    },
+    "The icons couldn’t be rearranged. You can move them yourself by holding ⌘ and dragging." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並べ替えができませんでした。アイコンの位置は、⌘を押しながらドラッグして直せます。"
+          }
+        }
+      }
+    },
+    "The icons couldn’t be switched. Wait a moment, then try again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切り替えられませんでした。少し待って、もう一度試してください。"
+          }
+        }
+      }
+    },
+    "The settings file can’t be read. Allow access again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定ファイルを読めません。もう一度、許可してください。"
+          }
+        }
+      }
+    },
+    "To reorder these, hold ⌘ and drag them in the menu bar." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並べ替えは、メニューバーで⌘を押しながらドラッグします。"
+          }
+        }
+      }
+    },
+    "Top Processes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上位のプロセス"
+          }
+        }
+      }
+    },
+    "Usage" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用状況"
+          }
+        }
+      }
+    },
+    "Usually Hidden" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ふだんは隠す"
+          }
+        }
+      }
+    },
+    "Wired" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定中"
+          }
+        }
+      }
+    },
+    "You have changes to apply" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ反映していない変更があります"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

@@ -60,6 +60,23 @@ struct SettingsView: View {
                 }
                 .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
                 Text("To reorder these, hold ⌘ and drag them in the menu bar.").font(.callout).foregroundStyle(.secondary)
+                Toggle(isOn: $model.draftExternalAddress) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Show the external IP address")
+                        Text("Opening the network panel asks country.is for your address and country. Nothing else is sent.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .toggleStyle(.switch)
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+                .padding(.top, 6)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Some macOS processes, such as WindowServer, aren’t included in the list of top processes.")
+                    Text("Receiving may not include macOS itself, such as its updates.")
+                }
+                .font(.caption).foregroundStyle(.secondary).padding(.top, 6)
             }
             .padding(20)
         }
@@ -213,6 +230,7 @@ enum SettingsPreview {
             }
         }
         renderBar(to: folder.appending(path: "bar.png"))
+        renderPanels(to: folder)
     }
 
     /// The numbers at 2x on a dark and a light bar, enlarged four times.

@@ -4,6 +4,8 @@ import Foundation
 struct MenuBarApp: Equatable {
     let id: String
     let isAllowed: Bool
+    /// The programs that draw its icons, as the saved order names them. Often the app itself, sometimes a helper inside it.
+    var owners: [String] = []
 }
 
 /// Reads and edits the list. Anything that doesn't look as expected gives nil, so nothing is ever written blind.
@@ -15,7 +17,8 @@ enum AppListCodec {
         for i in stride(from: 0, to: list.count, by: 2) {
             guard let id = bundleID(list[i]) else { continue }
             guard let record = list[i + 1] as? [String: Any], let on = record["isAllowed"] as? Bool else { return nil }
-            result.append(MenuBarApp(id: id, isAllowed: on))
+            let owners = (record["menuItemLocations"] as? [Any] ?? []).compactMap(owner)
+            result.append(MenuBarApp(id: id, isAllowed: on, owners: owners.isEmpty ? [id] : owners))
         }
         return result
     }
@@ -36,6 +39,13 @@ enum AppListCodec {
         guard let list = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [Any],
               list.count.isMultiple(of: 2) else { return nil }
         return list
+    }
+
+    /// Signed programs go by bundle ID, others by the name of their executable.
+    private static func owner(_ location: Any) -> String? {
+        if let id = bundleID(location) { return id }
+        let binary = ((location as? [String: Any])?["adhocBinary"] as? [String: Any])?["_0"] as? [String: Any]
+        return (binary?["relative"] as? String).flatMap(URL.init(string:))?.lastPathComponent
     }
 
     private static func bundleID(_ location: Any) -> String? {

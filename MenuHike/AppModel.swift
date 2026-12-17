@@ -25,15 +25,17 @@ final class AppModel {
     /// Whether the hidden icons are kept together, just left of the mark.
     private(set) var gathers = false
     var draftGathers = false
+    private(set) var showsExternalAddress = true
+    var draftExternalAddress = true
 
     @ObservationIgnored var onChange: () -> Void = {}
     @ObservationIgnored private let controller: HideController?
     @ObservationIgnored private let order: OrderController?
     @ObservationIgnored private let log = Logger(subsystem: "jp.kaneru.menuhike", category: "hide")
-    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden"
+    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress"
     static let folder = URL.applicationSupportDirectory.appending(path: "MenuHike")
 
-    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers }
+    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress }
 
     init() {
         order = OrderController(store: SystemItemOrderStore(), journalURL: Self.folder.appending(path: "order.json"))
@@ -46,6 +48,8 @@ final class AppModel {
         draftStats = savedStats
         gathers = UserDefaults.standard.bool(forKey: Self.gathersKey)
         draftGathers = gathers
+        showsExternalAddress = UserDefaults.standard.object(forKey: Self.externalKey) as? Bool ?? true
+        draftExternalAddress = showsExternalAddress
     }
 
     /// For rendering the window without touching the Mac's settings.
@@ -94,11 +98,13 @@ final class AppModel {
         return true
     }
 
-    func discardDraft() { draft = applied; draftStats = stats; draftGathers = gathers }
+    func discardDraft() { draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
 
     func applyDraft() {
-        if draftStats != stats {
+        if draftStats != stats || draftExternalAddress != showsExternalAddress {
             stats = draftStats
+            showsExternalAddress = draftExternalAddress
+            UserDefaults.standard.set(showsExternalAddress, forKey: Self.externalKey)
             UserDefaults.standard.set(stats.map(\.rawValue).sorted(), forKey: Self.statsKey)
             onChange()
         }
@@ -126,7 +132,8 @@ final class AppModel {
 
     private func arrange(_ on: Bool) -> Bool {
         do {
-            if on { try order?.arrange(hidden: applied) } else { try order?.restore() }
+            let owners = Dictionary((try? controller?.apps())?.map { ($0.id, $0.owners) } ?? []) { first, _ in first }
+            if on { try order?.arrange(hidden: applied, owners: owners) } else { try order?.restore() }
             log.notice("arranged=\(on) moved=\(self.order?.movedItems.count ?? 0)")
             return true
         } catch {
