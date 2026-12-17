@@ -75,6 +75,33 @@ final class HideControllerTests: XCTestCase {
         XCTAssertEqual(s.state, ["a": true])
     }
 
+    func testAnAppThatLeavesTheListIsShownWhenItComesBack() throws {
+        let s = FakeStore([("a", true), ("b", true)])
+        let c = HideController(store: s, journalURL: url)
+        try c.apply(hiding: ["a", "b"])
+        s.data = FakeStore.encode([("b", false)])
+        try c.apply(hiding: [])
+        XCTAssertEqual(c.journal, ["a"])
+        s.data = FakeStore.encode([("a", false), ("b", true)])
+        try HideController(store: s, journalURL: url).apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true, "b": true])
+    }
+
+    func testADamagedJournalFallsBackToTheChosenApps() throws {
+        let s = FakeStore([("a", true), ("off", false)])
+        try HideController(store: s, journalURL: url).apply(hiding: ["a"])
+        try Data("[\"a".utf8).write(to: url)
+        let c = HideController(store: s, journalURL: url, fallback: ["a"])
+        try c.apply(hiding: ["a"])
+        XCTAssertEqual(HideController(store: s, journalURL: url).journal, ["a"], "the journal is written anew")
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true, "off": false])
+    }
+
+    func testWithoutAJournalTheFallbackIsNotUsed() {
+        XCTAssertTrue(HideController(store: FakeStore([("a", false)]), journalURL: url, fallback: ["a"]).journal.isEmpty)
+    }
+
     func testKeepsAChangeMadeByAnotherProgramMeanwhile() throws {
         let s = FakeStore([("a", true), ("b", true)])
         let c = HideController(store: s, journalURL: url)

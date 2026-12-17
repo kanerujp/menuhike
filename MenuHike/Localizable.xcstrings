@@ -441,6 +441,26 @@
         }
       }
     },
+    "It won’t open by itself for now. Some icons are still hidden. You can turn them on in System Settings › Menu Bar." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動で開き直すのをいったん止めました。まだ隠れているアイコンがあります。システム設定の「メニューバー」でオンにできます。"
+          }
+        }
+      }
+    },
+    "It won’t open by itself for now. Your hidden icons are showing again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動で開き直すのをいったん止めました。隠していたアイコンは元に戻してあります。"
+          }
+        }
+      }
+    },
     "Keep hidden icons to the left of the “m”" : {
       "localizations" : {
         "ja" : {
@@ -561,6 +581,16 @@
         }
       }
     },
+    "Menu Hike keeps quitting unexpectedly" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Hikeが何度も予期せず終了しました"
+          }
+        }
+      }
+    },
     "Menu Hike uses one macOS settings file to show and hide menu bar icons. It changes only the switches of the apps you choose." : {
       "localizations" : {
         "ja" : {
@@ -677,6 +707,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ログイン項目を開く…"
+          }
+        }
+      }
+    },
+    "Open Menu Hike again, or turn them on in System Settings › Menu Bar." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Hikeをもう一度開くか、システム設定の「メニューバー」でオンにしてください。"
           }
         }
       }
@@ -867,6 +907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "表示中"
+          }
+        }
+      }
+    },
+    "Some icons are still hidden" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ隠れているアイコンがあります"
           }
         }
       }

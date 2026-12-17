@@ -82,9 +82,9 @@ final class AppModel {
         spacingStore = store
         spacing = Spacing.current(store)
         draftSpacing = Spacing.current(store)
-        order = OrderController(store: SystemItemOrderStore(), journalURL: Self.folder.appending(path: "order.json"))
-        controller = HideController(store: SystemAppListStore(), journalURL: Self.folder.appending(path: "hidden.json"))
         let saved = Set(UserDefaults.standard.stringArray(forKey: Self.key) ?? [])
+        order = OrderController(store: SystemItemOrderStore(), journalURL: Self.folder.appending(path: "order.json"))
+        controller = HideController(store: SystemAppListStore(), journalURL: Self.folder.appending(path: "hidden.json"), fallback: saved)
         applied = saved
         draft = saved
         let savedStats = Set((UserDefaults.standard.stringArray(forKey: Self.statsKey) ?? []).compactMap(StatKind.init))
@@ -147,10 +147,27 @@ final class AppModel {
             readSpacing(apps)
         } catch HideError.noAccess {
             hasAccess = false
-        } catch { report(error) }
+        } catch {
+            // The file can be read, so asking for access again wouldn't help.
+            hasAccess = true
+            rows = []
+            report(error)
+        }
     }
 
-    func toggle() { setHiding(!isHiding) }
+    /// Shows every icon Menu Hike has hidden. For quitting, so it tries a few times and needs no window.
+    func restore() -> Bool {
+        guard let controller else { return true }
+        for attempt in 0..<3 where !controller.journal.isEmpty {
+            if attempt > 0 { Thread.sleep(forTimeInterval: 0.3) }
+            do {
+                try controller.apply(hiding: [])
+                log.notice("restored")
+                return true
+            } catch { log.error("restore: \(String(describing: error))") }
+        }
+        return controller.journal.isEmpty
+    }
 
     @discardableResult
     func setHiding(_ hide: Bool) -> Bool {

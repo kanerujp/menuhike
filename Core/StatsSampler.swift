@@ -63,13 +63,15 @@ struct StatsPoint: Equatable, Identifiable {
         if kinds.contains(.memory) { r.memory = SystemStats.memoryUsage() }
         if kinds.contains(.network), let now = SystemStats.interfaceTraffic() { sampleNetwork(now, into: &r) }
         let now = Date.now
-        history.removeAll { $0.time < now - Self.span - Self.interval }
+        // The clock can also be set back.
+        history.removeAll { $0.time < now - Self.span - Self.interval || $0.time >= now }
         history.append(StatsPoint(time: now, reading: r))
         onReading(r)
     }
 
     private func sampleNetwork(_ now: SystemStats.Traffic, into r: inout StatsReading) {
-        if SystemStats.receiveCounterLooksDead(now) {
+        let isDead = SystemStats.receiveCounterLooksDead(now)
+        if isDead {
             if connections == nil { connections = ConnectionCounter(); connectionsTotal = 0 }
         } else { connections = nil }
 
@@ -83,7 +85,7 @@ struct StatsPoint: Equatable, Identifiable {
                 connectionsTotal = total
                 connections.refresh()
             } else {
-                r.received = now.received >= traffic.received ? Double(now.received - traffic.received) / seconds : nil
+                r.received = !isDead && now.received >= traffic.received ? Double(now.received - traffic.received) / seconds : nil
             }
         }
         traffic = now; trafficTime = time
@@ -91,7 +93,7 @@ struct StatsPoint: Equatable, Identifiable {
 }
 
 nonisolated enum StatText {
-    static func percent(_ value: Double?) -> String { value.map { "\(Int(($0 * 100).rounded()))%" } ?? "–" }
+    static func percent(_ value: Double?) -> String { value.flatMap { $0.isFinite ? "\(Int(($0 * 100).rounded()))%" : nil } ?? "–" }
 
     /// Memory sizes, in the units macOS uses for memory (1 GB = 1024 MB).
     static func bytes(_ bytes: Double) -> String {
@@ -101,7 +103,7 @@ nonisolated enum StatText {
 
     /// Short and steady: whole KB below 1 MB, one decimal up to 100 MB.
     static func rate(_ bytes: Double?) -> String {
-        guard let bytes else { return "–" }
+        guard let bytes, bytes.isFinite else { return "–" }
         let kb = bytes / 1000
         if kb < 999.5 { return "\(Int(kb.rounded())) KB/s" }
         let mb = kb / 1000

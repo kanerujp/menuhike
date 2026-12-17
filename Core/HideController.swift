@@ -14,12 +14,16 @@ final class HideController {
     private let journalURL: URL
     /// Apps whose switch Menu Hike turned off.
     private(set) var journal: Set<String>
+    private var isDamaged = false
 
-    init(store: AppListStore, journalURL: URL) {
+    /// `fallback` stands in for a journal that exists but can't be understood. Otherwise its apps would stay hidden for good.
+    init(store: AppListStore, journalURL: URL, fallback: Set<String> = []) {
         self.store = store
         self.journalURL = journalURL
-        let saved = (try? Data(contentsOf: journalURL)).flatMap { try? JSONDecoder().decode([String].self, from: $0) }
-        journal = Set(saved ?? [])
+        let file = try? Data(contentsOf: journalURL)
+        let saved = file.flatMap { try? JSONDecoder().decode([String].self, from: $0) }
+        isDamaged = file != nil && saved == nil
+        journal = saved.map(Set.init) ?? (isDamaged ? fallback : [])
     }
 
     func apps() throws -> [MenuBarApp] {
@@ -38,7 +42,8 @@ final class HideController {
             let visible = Set(apps.filter(\.isAllowed).map(\.id)), listed = Set(apps.map(\.id))
             let turnOff = target.intersection(visible)
             let turnOn = journal.subtracting(target).intersection(listed).subtracting(visible)
-            let finished = journal.intersection(target).union(turnOff)
+            // An app can drop out of the list for a while. Remember it, so it is shown when it comes back.
+            let finished = journal.intersection(target).union(turnOff).union(journal.subtracting(listed))
 
             if !turnOff.isEmpty || !turnOn.isEmpty {
                 var changes: [String: Bool] = [:]
@@ -60,11 +65,12 @@ final class HideController {
     }
 
     private func save(_ ids: Set<String>) throws {
-        guard ids != journal else { return }
+        guard ids != journal || isDamaged else { return }
         do {
             try FileManager.default.createDirectory(at: journalURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(ids.sorted()).write(to: journalURL, options: .atomic)
         } catch { throw HideError.journalNotSaved }
         journal = ids
+        isDamaged = false
     }
 }

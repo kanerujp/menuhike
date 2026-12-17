@@ -9,13 +9,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let autoHide = AutoHide()
     private var window: NSWindow?
     private var terminate: DispatchSourceSignal?
+    private var endsQuietly = false
+    /// Sent by a second copy before it quits.
+    static let showSettings = Notification.Name("jp.kaneru.menuhike.showSettings")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = makeMenu()
         // A plain kill should put the icons back too.
         signal(SIGTERM, SIG_IGN)
         terminate = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
-        terminate?.setEventHandler { NSApp.terminate(nil) }
+        terminate?.setEventHandler { [weak self] in self?.endsQuietly = true; NSApp.terminate(nil) }
         terminate?.resume()
 
         let mark = MarkItem()
@@ -25,9 +28,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         stats.onSettings = { [weak self] in self?.showSettings() }
         autoHide.onTimeUp = { [weak self] in self?.model.setHiding(true) }
         model.onChange = { [weak self] in self?.refresh() }
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(otherCopyOpened), name: Self.showSettings, object: nil)
         model.start()
         refresh()
-        if !model.hasAccess || model.applied.isEmpty { showSettings() }
+        if !model.hasAccess || model.applied.isEmpty || model.problem != nil { showSettings() }
     }
 
     /// Opening the app again is the way in when the mark itself is out of sight.
@@ -37,8 +41,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        if model.hasAccess { model.setHiding(false) }
+        let restored = model.restore()
+        // macOS can start the app again if it ends while the menu bar is still being redrawn.
+        RunLoop.main.run(until: .now + 0.4)
+        CrashWatch.endedNormally()
+        let isLoggingOut = NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil
+        guard !restored, !endsQuietly, !isLoggingOut else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Some icons are still hidden")
+        alert.informativeText = String(localized: "Open Menu Hike again, or turn them on in System Settings › Menu Bar.")
+        NSApp.activate()
+        alert.runModal()
     }
+
+    /// An app that has just been asked to quit shouldn't be left closed, so give it a moment to open again.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard !model.reopening.isEmpty else { return .terminateNow }
+        Task {
+            for _ in 0..<25 where !model.reopening.isEmpty { try? await Task.sleep(for: .milliseconds(200)) }
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
+    @objc private func otherCopyOpened() { showSettings() }
 
     private func markClicked() {
         guard model.hasAccess, !model.applied.isEmpty else { return showSettings() }
