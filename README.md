@@ -2,7 +2,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="logo/menuhike-polygon-dark.svg"><img src="logo/menuhike-polygon.svg" width="400" alt="Menu Hike"></picture>
 </h1>
 
-Macのメニューバーを整理する、小さなアプリです。アイコンの出し入れと、Macの使用状況の表示だけに絞っています。
+Macのメニューバーを整理する小さなアプリです。アイコンの出し入れと、Macの使用状況の表示だけに絞っています。
 
 開発中です（0.1）。配布はまだしていません。
 

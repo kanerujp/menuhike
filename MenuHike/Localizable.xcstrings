@@ -46,7 +46,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Macのメニューバーを整理する、小さなアプリです。"
+            "value" : "Macのメニューバーを整理する小さなアプリです。"
           }
         }
       }
@@ -201,6 +201,16 @@
         }
       }
     },
+    "Coming soon" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備中です"
+          }
+        }
+      }
+    },
     "Compressed" : {
       "localizations" : {
         "ja" : {
@@ -347,6 +357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アイコン"
+          }
+        }
+      }
+    },
+    "If you like Menu Hike,\nbuy me a coffee ($5)." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気に入っていただけたら、\nコーヒーを1杯($5)ご馳走してください。"
           }
         }
       }
@@ -817,6 +837,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "控えを保存できなかったので、中止しました。"
+          }
+        }
+      }
+    },
+    "Support Menu Hike" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寄付で応援する"
           }
         }
       }

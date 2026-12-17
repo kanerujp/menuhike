@@ -92,6 +92,9 @@ struct SettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.readLoginItem() }
     }
 
+    /// Where donations go. Until a page is chosen the button shows but can’t be pressed.
+    private static let donationPage: URL? = nil
+
     private var about: some View {
         let info = Bundle.main.infoDictionary
         let logo = Bundle.main.url(forResource: colorScheme == .dark ? "logo-dark" : "logo", withExtension: "svg").flatMap(NSImage.init(contentsOf:))
@@ -110,6 +113,25 @@ struct SettingsView: View {
                 }
                 .padding(14)
                 .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+                VStack(spacing: 10) {
+                    HStack(spacing: 8) {
+                        Text("If you like Menu Hike,\nbuy me a coffee ($5).")
+                            .lineSpacing(2).fixedSize()
+                            .padding(.horizontal, 16).padding(.vertical, 10).padding(.trailing, SpeechBubble.tail)
+                            .background(.quaternary.opacity(0.5), in: SpeechBubble())
+                        Image(nsImage: Bundle.main.url(forResource: "character", withExtension: "png").flatMap(NSImage.init(contentsOf:)) ?? NSImage())
+                            // 24 × 50 dots. The file already has three pixels per dot, which is its exact size on a Retina display.
+                            .resizable().interpolation(.none).frame(width: 36, height: 75).accessibilityHidden(true)
+                    }
+                    VStack(spacing: 6) {
+                        Button { Self.donationPage.map { _ = NSWorkspace.shared.open($0) } } label: {
+                            Label("Support Menu Hike", systemImage: "heart").padding(.horizontal, 6)
+                        }
+                        .controlSize(.large)
+                        .disabled(Self.donationPage == nil)
+                        if Self.donationPage == nil { Text("Coming soon").font(.caption).foregroundStyle(.secondary) }
+                    }
+                }
                 Text(verbatim: info?["NSHumanReadableCopyright"] as? String ?? "").font(.caption).foregroundStyle(.secondary)
             }
             .padding(20)
@@ -369,6 +391,26 @@ struct SettingsView: View {
         withAnimation(.snappy(duration: 0.2)) {
             if hide { model.draft.insert(id) } else { model.draft.remove(id) }
         }
+    }
+}
+
+/// A rounded box that grows with its text, with a small tail on the right for the character beside it.
+private nonisolated struct SpeechBubble: Shape {
+    static let tail: CGFloat = 8
+
+    func path(in rect: CGRect) -> Path {
+        let edge = rect.maxX - Self.tail
+        let box = Path(roundedRect: CGRect(x: rect.minX, y: rect.minY, width: rect.width - Self.tail, height: rect.height), cornerRadius: 10)
+        // Starts inside the box, so the two join into one outline.
+        let tail = Path { p in
+            p.move(to: CGPoint(x: edge - 2, y: rect.minY + 10))
+            p.addLine(to: CGPoint(x: edge, y: rect.minY + 10))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + 14))
+            p.addLine(to: CGPoint(x: edge, y: rect.minY + 20))
+            p.addLine(to: CGPoint(x: edge - 2, y: rect.minY + 20))
+            p.closeSubpath()
+        }
+        return box.union(tail)
     }
 }
 
