@@ -11,6 +11,16 @@ struct AppRow: Identifiable {
     let isOffInSystem: Bool
 }
 
+/// An open app whose icons can take a new spacing only by starting again.
+struct SpacingRow: Identifiable {
+    let id: String
+    let name: String
+    let icon: NSImage
+    let kind: AppRelaunch.Kind
+    /// Started before the spacing last changed, so it still has an older one.
+    let isBehind: Bool
+}
+
 @Observable
 final class AppModel {
     private(set) var hasAccess = false
@@ -28,16 +38,31 @@ final class AppModel {
     private(set) var showsExternalAddress = true
     var draftExternalAddress = true
 
+    private(set) var spacing = Spacing.standard
+    var draftSpacing = Spacing.standard
+    private(set) var spacingRows: [SpacingRow] = []
+    /// The apps to reopen with Apply.
+    var reopens: Set<String> = []
+    /// Asked to quit, and not open again yet.
+    private(set) var reopening: Set<String> = []
+    /// Didn't quit when asked. Some apps always refuse.
+    private(set) var refused: Set<String> = []
+
     @ObservationIgnored var onChange: () -> Void = {}
     @ObservationIgnored private let controller: HideController?
     @ObservationIgnored private let order: OrderController?
+    @ObservationIgnored private let spacingStore: SpacingStore?
     @ObservationIgnored private let log = Logger(subsystem: "jp.kaneru.menuhike", category: "hide")
-    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress"
+    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt"
     static let folder = URL.applicationSupportDirectory.appending(path: "MenuHike")
 
-    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress }
+    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress || draftSpacing != spacing }
 
     init() {
+        let store = SystemSpacingStore()
+        spacingStore = store
+        spacing = Spacing.current(store)
+        draftSpacing = Spacing.current(store)
         order = OrderController(store: SystemItemOrderStore(), journalURL: Self.folder.appending(path: "order.json"))
         controller = HideController(store: SystemAppListStore(), journalURL: Self.folder.appending(path: "hidden.json"))
         let saved = Set(UserDefaults.standard.stringArray(forKey: Self.key) ?? [])
@@ -53,10 +78,13 @@ final class AppModel {
     }
 
     /// For rendering the window without touching the Mac's settings.
-    init(sample rows: [AppRow], hidden: Set<String>, draft: Set<String>, stats: Set<StatKind> = [], hasAccess: Bool) {
+    init(sample rows: [AppRow], hidden: Set<String>, draft: Set<String>, stats: Set<StatKind> = [], spacing: (Int, Int, [SpacingRow]) = (16, 16, []), hasAccess: Bool) {
         controller = nil
+        spacingStore = nil
         order = nil
         self.rows = rows; applied = hidden; self.draft = draft; self.stats = stats; draftStats = stats; self.hasAccess = hasAccess
+        (self.spacing, draftSpacing, spacingRows) = spacing
+        reopens = Set(spacingRows.filter { $0.kind == .menuBarOnly }.map(\.id))
     }
 
     func start() {
@@ -73,6 +101,7 @@ final class AppModel {
             hasAccess = true
             rows = apps.compactMap { row($0, hiddenByUs: controller.journal.contains($0.id)) }
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            readSpacing(apps)
         } catch HideError.noAccess {
             hasAccess = false
         } catch { report(error) }
@@ -98,9 +127,76 @@ final class AppModel {
         return true
     }
 
-    func discardDraft() { draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
+    /// Finds the open apps with icons, and which of them still have an older spacing.
+    private func readSpacing(_ apps: [MenuBarApp]) {
+        if let spacingStore {
+            // It can also be changed outside Menu Hike. Keep what is being edited.
+            let now = Spacing.current(spacingStore)
+            if now != spacing {
+                if draftSpacing == spacing { draftSpacing = now }
+                spacing = now
+                UserDefaults.standard.set(Date.now, forKey: Self.spacingKey)
+                onChange()
+            }
+        }
+        let changed = UserDefaults.standard.object(forKey: Self.spacingKey) as? Date
+        let owners = Dictionary(apps.map { ($0.id, $0.owners) }) { first, _ in first }
+        let known = Set(spacingRows.map(\.id))
+        spacingRows = rows.filter { !$0.isOffInSystem }.compactMap { row in
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: row.id) else { return nil }
+            let programs = AppRelaunch.programs(for: owners[row.id] ?? [row.id])
+            guard !programs.isEmpty else { return nil }
+            let oldest = programs.compactMap { AppRelaunch.started($0.processIdentifier) }.min()
+            return SpacingRow(id: row.id, name: row.name, icon: row.icon, kind: AppRelaunch.kind(of: programs, app: url),
+                              isBehind: changed.map { change in oldest.map { $0 < change } ?? true } ?? false)
+        }
+        reopens.formUnion(spacingRows.filter { $0.kind == .menuBarOnly && !known.contains($0.id) }.map(\.id))
+    }
+
+    private func applySpacing() {
+        guard let spacingStore, draftSpacing != spacing else { return }
+        guard Spacing.set(draftSpacing, in: spacingStore) else {
+            problem = String(localized: "The spacing couldn’t be changed.")
+            return
+        }
+        spacing = draftSpacing
+        UserDefaults.standard.set(Date.now, forKey: Self.spacingKey)
+        log.notice("spacing=\(self.spacing)")
+        onChange()
+        let chosen = spacingRows.filter { reopens.contains($0.id) && $0.kind != .protected }.map(\.id)
+        // An app with windows is chosen anew every time.
+        reopens.subtract(spacingRows.filter { $0.kind == .hasWindows }.map(\.id))
+        reload()
+        chosen.forEach(reopen)
+    }
+
+    /// Quits one app the ordinary way and opens it again.
+    func reopen(_ id: String) {
+        guard let apps = try? controller?.apps(), let app = apps.first(where: { $0.id == id }), !reopening.contains(id) else { return }
+        reopening.insert(id)
+        refused.remove(id)
+        // Only an app with windows may be asking the user something.
+        let patience: Duration = spacingRows.first { $0.id == id }?.kind == .hasWindows ? .seconds(300) : .seconds(15)
+        Task {
+            var lost = false
+            for program in AppRelaunch.programs(for: app.owners) {
+                let outcome = await AppRelaunch.relaunch(program, patience: patience)
+                log.notice("reopen \(id, privacy: .public): \(String(describing: outcome), privacy: .public)")
+                if outcome == .notReopened { lost = true }
+                if outcome == .stillOpen { refused.insert(id); reopens.remove(id) }
+            }
+            reopening.remove(id)
+            let name = rows.first { $0.id == id }?.name ?? id
+            reload()
+            if lost { problem = String(localized: "\(name) didn’t open again. Open it yourself.") }
+        }
+    }
+
+    func discardDraft() { draftSpacing = spacing; draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
 
     func applyDraft() {
+        problem = nil
+        defer { applySpacing() }
         if draftStats != stats || draftExternalAddress != showsExternalAddress {
             stats = draftStats
             showsExternalAddress = draftExternalAddress

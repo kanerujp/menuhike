@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ didn’t open again. Open it yourself." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が開きませんでした。自分で開いてください。"
+          }
+        }
+      }
+    },
     "5 min ago" : {
       "localizations" : {
         "ja" : {
@@ -21,12 +31,52 @@
         }
       }
     },
+    "[country.is](https://country.is) – external IP address and country" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[country.is](https://country.is)（外部IPと国の表示）"
+          }
+        }
+      }
+    },
+    "A small app that tidies the Mac’s menu bar." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macのメニューバーを整理する、小さなアプリです。"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報"
+          }
+        }
+      }
+    },
     "Activity Monitor" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "アクティビティモニタ"
+          }
+        }
+      }
+    },
+    "All open apps have the current spacing." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動中のアプリは、すべて今の間隔になっています。"
           }
         }
       }
@@ -47,6 +97,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "いつも出す"
+          }
+        }
+      }
+    },
+    "An app takes the new spacing when it starts. Apps that aren’t reopened change the next time you open them." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間隔は、アプリを開き直すと変わります。ここで開き直さないアプリは、次に開いたときに変わります。"
           }
         }
       }
@@ -201,6 +261,16 @@
         }
       }
     },
+    "Has windows. Save your work first." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウインドウのあるアプリです。先に作業を保存してください。"
+          }
+        }
+      }
+    },
     "Hiding" : {
       "localizations" : {
         "ja" : {
@@ -237,6 +307,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アイコン"
+          }
+        }
+      }
+    },
+    "It didn’t quit. It changes after you restart the Mac." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了しませんでした。Macを再起動すると変わります。"
           }
         }
       }
@@ -321,6 +401,16 @@
         }
       }
     },
+    "Menu Hike doesn’t collect anything. It goes online only to look up the external IP address, which you can turn off in Usage." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Hikeは情報を集めません。外部と通信するのは、外部IPを調べるときだけです。「使用状況」でオフにできます。"
+          }
+        }
+      }
+    },
     "Menu Hike uses one macOS settings file to show and hide menu bar icons. It changes only the switches of the apps you choose." : {
       "localizations" : {
         "ja" : {
@@ -351,12 +441,42 @@
         }
       }
     },
+    "Narrow" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狭い"
+          }
+        }
+      }
+    },
     "Network" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "通信量"
+          }
+        }
+      }
+    },
+    "Not Changed Yet" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ変わっていないアプリ"
+          }
+        }
+      }
+    },
+    "Not reopened, because it protects this Mac or its connection." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macや通信を守るアプリなので、開き直しません。"
           }
         }
       }
@@ -437,6 +557,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "受信には、アップデートなど、macOS自身の通信が入らないことがあります。"
+          }
+        }
+      }
+    },
+    "Reopen" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開き直す"
+          }
+        }
+      }
+    },
+    "Reopen with Apply" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反映のときに開き直すアプリ"
           }
         }
       }
@@ -551,6 +691,36 @@
         }
       }
     },
+    "Space Between Icons" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコンの間隔"
+          }
+        }
+      }
+    },
+    "Spacing" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間隔"
+          }
+        }
+      }
+    },
+    "Standard" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準"
+          }
+        }
+      }
+    },
     "Stopped, because a backup copy couldn’t be saved." : {
       "localizations" : {
         "ja" : {
@@ -567,6 +737,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワップ"
+          }
+        }
+      }
+    },
+    "Thanks To" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使わせてもらっているサービス"
           }
         }
       }
@@ -621,6 +801,36 @@
         }
       }
     },
+    "The spacing couldn’t be changed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間隔を変えられませんでした。"
+          }
+        }
+      }
+    },
+    "This is a macOS setting. It stays after you quit Menu Hike." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSの設定を変えます。Menu Hikeを終了しても残ります。"
+          }
+        }
+      }
+    },
+    "To choose which apps to reopen, allow access to the file in Icons first." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開き直すアプリを選ぶには、先に「アイコン」でファイルを許可してください。"
+          }
+        }
+      }
+    },
     "To reorder these, hold ⌘ and drag them in the menu bar." : {
       "localizations" : {
         "ja" : {
@@ -651,12 +861,42 @@
         }
       }
     },
+    "Use Standard" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準に戻す"
+          }
+        }
+      }
+    },
     "Usually Hidden" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ふだんは隠す"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン %@"
+          }
+        }
+      }
+    },
+    "Waiting for it to quit…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了を待っています…"
           }
         }
       }
@@ -677,6 +917,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "まだ反映していない変更があります"
+          }
+        }
+      }
+    },
+    "Your Data" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データの扱い"
           }
         }
       }

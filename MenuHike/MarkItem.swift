@@ -1,10 +1,19 @@
 import AppKit
 
+extension NSStatusItem {
+    /// Sets the width macOS would give the image at this spacing. Relies on the app's own spacing being 0, see main.swift.
+    func fit(_ spacing: Int) {
+        let width = (button?.image?.size.width ?? 0) + CGFloat(spacing)
+        if length != width { length = width }
+    }
+}
+
 /// The "m" in the menu bar: solid while icons are hidden, outlined while they are showing.
 final class MarkItem: NSObject {
     var onClick: () -> Void = {}
     var onSettings: () -> Void = {}
     var isShowing = false { didSet { refresh() } }
+    var spacing = Spacing.standard { didSet { item.fit(spacing) } }
 
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let solid = MarkItem.image("menubar-m")
@@ -22,6 +31,7 @@ final class MarkItem: NSObject {
 
     private func refresh() {
         item.button?.image = isShowing ? outline : solid
+        item.fit(spacing)
         item.button?.toolTip = isShowing ? String(localized: "Click to hide the icons") : String(localized: "Click to show the hidden icons")
         item.button?.setAccessibilityValue(isShowing ? String(localized: "Showing") : String(localized: "Hiding"))
     }
@@ -42,7 +52,7 @@ final class MarkItem: NSObject {
     @objc private func openSettings() { onSettings() }
 
     /// Both states share one canvas, so the neighbours never move.
-    private static func image(_ name: String) -> NSImage {
+    static func image(_ name: String) -> NSImage {
         let mark = Bundle.main.url(forResource: name, withExtension: "svg").flatMap(NSImage.init(contentsOf:)) ?? NSImage()
         let size = NSSize(width: 20, height: 16)
         let image = NSImage(size: size, flipped: false) { _ in

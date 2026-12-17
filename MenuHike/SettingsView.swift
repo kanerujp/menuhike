@@ -3,10 +3,13 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var model: AppModel
     @State var tab = Tab.icons
+    @Environment(\.colorScheme) private var colorScheme
 
     enum Tab: CaseIterable {
-        case icons, usage
-        var title: LocalizedStringKey { self == .icons ? "Icons" : "Usage" }
+        case icons, spacing, usage, about
+        var title: LocalizedStringKey {
+            switch self { case .icons: "Icons"; case .spacing: "Spacing"; case .usage: "Usage"; case .about: "About" }
+        }
     }
 
     private var usable: [AppRow] { model.rows.filter { !$0.isOffInSystem } }
@@ -17,10 +20,12 @@ struct SettingsView: View {
             Picker("", selection: $tab) {
                 ForEach(Tab.allCases, id: \.self) { Text($0.title) }
             }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 220).padding(.top, 14)
+            .pickerStyle(.segmented).labelsHidden().frame(width: 380).padding(.top, 14)
             switch tab {
             case .icons: if model.hasAccess { zones } else { access }
+            case .spacing: spacing
             case .usage: usage
+            case .about: about
             }
             if let problem = model.problem {
                 Label(problem, systemImage: "exclamationmark.triangle")
@@ -29,7 +34,7 @@ struct SettingsView: View {
                     .padding(.horizontal, 20).padding(.bottom, 12)
             }
             if model.hasAccess, tab == .icons { gather }
-            if model.hasAccess || tab == .usage { footer }
+            if tab != .about, model.hasAccess || tab != .icons { footer }
         }
         .frame(minWidth: 460, minHeight: 420)
     }
@@ -46,6 +51,136 @@ struct SettingsView: View {
         }
         .padding(30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var about: some View {
+        let info = Bundle.main.infoDictionary
+        let logo = Bundle.main.url(forResource: colorScheme == .dark ? "logo-dark" : "logo", withExtension: "svg").flatMap(NSImage.init(contentsOf:))
+        return ScrollView {
+            VStack(spacing: 24) {
+                VStack(spacing: 12) {
+                    Image(nsImage: logo ?? NSImage()).resizable().scaledToFit().frame(width: 260).accessibilityLabel(Text(verbatim: "Menu Hike"))
+                    Text("Version \(info?["CFBundleShortVersionString"] as? String ?? "–")").foregroundStyle(.secondary).textSelection(.enabled)
+                    Text("A small app that tidies the Mac’s menu bar.")
+                }
+                .padding(.top, 24)
+                VStack(alignment: .leading, spacing: 14) {
+                    note("Your Data", "Menu Hike doesn’t collect anything. It goes online only to look up the external IP address, which you can turn off in Usage.")
+                    Divider()
+                    note("Thanks To", "[country.is](https://country.is) – external IP address and country")
+                }
+                .padding(14)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+                Text(verbatim: info?["NSHumanReadableCopyright"] as? String ?? "").font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func note(_ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.headline)
+            Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var spacing: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Space Between Icons").font(.headline)
+                VStack(spacing: 14) {
+                    sample
+                    HStack(spacing: 12) {
+                        Text("Narrow").font(.caption).foregroundStyle(.secondary)
+                        Slider(value: Binding { Double(model.draftSpacing) } set: { model.draftSpacing = Int($0) },
+                               in: 0...Double(max(Spacing.standard, model.spacing)), step: 2)
+                            .accessibilityLabel("Space Between Icons")
+                        Text("Standard").font(.caption).foregroundStyle(.secondary)
+                        Text(model.draftSpacing, format: .number).monospacedDigit().frame(width: 24, alignment: .trailing)
+                    }
+                    HStack {
+                        Text("This is a macOS setting. It stays after you quit Menu Hike.").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Use Standard") { model.draftSpacing = Spacing.standard }
+                            .controlSize(.small).disabled(model.draftSpacing == Spacing.standard)
+                    }
+                }
+                .padding(14)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+                if model.hasAccess { reopening } else {
+                    Text("To choose which apps to reopen, allow access to the file in Icons first.").font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    /// Looks like part of a menu bar, with the spacing being chosen.
+    private var sample: some View {
+        HStack(spacing: CGFloat(model.draftSpacing)) {
+            ForEach(["cloud.fill", "tray.full.fill", "shield.fill"], id: \.self) { Image(systemName: $0).font(.system(size: 14)) }
+            Image(nsImage: MarkItem.image("menubar-m"))
+            ForEach([StatKind.cpu, .gpu, .memory], id: \.self) {
+                Image(nsImage: StatDrawing.image($0, StatsReading(cpu: 0.29, gpu: 0.08, memory: 0.63)))
+            }
+            ForEach(["wifi", "battery.75percent"], id: \.self) { Image(systemName: $0).font(.system(size: 14)) }
+        }
+        .foregroundStyle(.white)
+        .animation(.snappy(duration: 0.2), value: model.draftSpacing)
+        .frame(maxWidth: .infinity).frame(height: 34)
+        .background(Color(red: 0.16, green: 0.35, blue: 0.82), in: .rect(cornerRadius: 8))
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var reopening: some View {
+        let changing = model.draftSpacing != model.spacing
+        let shown = model.spacingRows.filter { changing || $0.isBehind || model.reopening.contains($0.id) }
+        Text(changing ? "Reopen with Apply" : "Not Changed Yet").font(.headline).padding(.top, 6)
+        if shown.isEmpty {
+            Text("All open apps have the current spacing.").foregroundStyle(.secondary)
+        } else {
+            Text("An app takes the new spacing when it starts. Apps that aren’t reopened change the next time you open them.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                ForEach(shown) { row in
+                    if row.id != shown.first?.id { Divider() }
+                    reopeningRow(row, changing: changing)
+                }
+            }
+            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+        }
+    }
+
+    private func reopeningRow(_ row: SpacingRow, changing: Bool) -> some View {
+        HStack(spacing: 10) {
+            Image(nsImage: row.icon).resizable().frame(width: 28, height: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.name)
+                if model.refused.contains(row.id) {
+                    Text("It didn’t quit. It changes after you restart the Mac.").font(.caption).foregroundStyle(.secondary)
+                } else { switch row.kind {
+                case .menuBarOnly: EmptyView()
+                case .hasWindows: Text("Has windows. Save your work first.").font(.caption).foregroundStyle(.secondary)
+                case .protected: Text("Not reopened, because it protects this Mac or its connection.").font(.caption).foregroundStyle(.secondary)
+                } }
+            }
+            Spacer()
+            if model.reopening.contains(row.id) {
+                Text("Waiting for it to quit…").font(.caption).foregroundStyle(.secondary)
+                ProgressView().controlSize(.small)
+            } else if row.kind != .protected {
+                if changing {
+                    Toggle(isOn: Binding { model.reopens.contains(row.id) } set: { on in
+                        if on { model.reopens.insert(row.id) } else { model.reopens.remove(row.id) }
+                    }) { Text(row.name) }.toggleStyle(.switch).labelsHidden()
+                } else {
+                    Button("Reopen") { model.reopen(row.id) }
+                }
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
     }
 
     private var usage: some View {
@@ -209,15 +344,21 @@ enum SettingsPreview {
                     row("Morisawa Desktop Manager", "/System/Applications/Font Book.app"), row("Magnet", "/Applications/Magnet.app"),
                     row("Music", "/System/Applications/Music.app", running: false), row("Notes", "/System/Applications/Notes.app"),
                     row("Slack", "/Applications/Slack.app", off: true), row("Figma", "/Applications/Figma.app", off: true)]
+        let spacingRows = rows.prefix(5).enumerated().map { n, r in
+            SpacingRow(id: r.id, name: r.name, icon: r.icon, kind: n == 0 ? .hasWindows : n == 3 ? .protected : .menuBarOnly, isBehind: n != 1)
+        }
         let states: [(String, AppModel)] = [
             ("usage", AppModel(sample: rows, hidden: [], draft: [], stats: [.cpu, .memory, .network], hasAccess: true)),
+            ("spacing", AppModel(sample: rows, hidden: [], draft: [], spacing: (16, 10, spacingRows), hasAccess: true)),
+            ("spacing-behind", AppModel(sample: rows, hidden: [], draft: [], spacing: (10, 10, spacingRows), hasAccess: true)),
+            ("about", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("access", AppModel(sample: [], hidden: [], draft: [], hasAccess: false)),
             ("empty", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("chosen", AppModel(sample: rows, hidden: [], draft: ["Google Drive", "Magnet"], hasAccess: true))]
         NSApplication.shared.setActivationPolicy(.prohibited)
         for (name, model) in states {
             for dark in [false, true] {
-                let view = NSHostingView(rootView: SettingsView(model: model, tab: name == "usage" ? .usage : .icons).background(Color(nsColor: .windowBackgroundColor)))
+                let view = NSHostingView(rootView: SettingsView(model: model, tab: name == "usage" ? .usage : name == "about" ? .about : name.hasPrefix("spacing") ? .spacing : .icons).background(Color(nsColor: .windowBackgroundColor)))
                 view.frame = NSRect(x: 0, y: 0, width: 560, height: 560)
                 let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
                 window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)

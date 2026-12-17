@@ -88,6 +88,7 @@ enum StatDrawing {
 final class StatItems: NSObject {
     var onSettings: () -> Void = {} { didSet { panel.onSettings = onSettings } }
     var showsExternalAddress = true { didSet { panel.showsExternalAddress = showsExternalAddress } }
+    var spacing = Spacing.standard { didSet { items.values.forEach { $0.fit(spacing) } } }
     private let sampler = StatsSampler()
     private lazy var panel = StatPanel(sampler: sampler)
     private var items: [StatKind: NSStatusItem] = [:]
@@ -108,6 +109,7 @@ final class StatItems: NSObject {
                 item.button?.target = self
                 item.button?.action = #selector(click(_:))
                 item.button?.image = StatDrawing.image(kind, StatsReading())
+                item.fit(spacing)
                 items[kind] = item
             }
             items[kind]?.isVisible = kinds.contains(kind)
@@ -132,6 +134,7 @@ final class StatItems: NSObject {
             guard spoken[kind] != text else { continue }
             spoken[kind] = text
             item.button?.image = StatDrawing.image(kind, r)
+            item.fit(spacing)
             item.button?.setAccessibilityLabel(text)
         }
     }

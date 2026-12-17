@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func refresh() {
         stats.showsExternalAddress = model.showsExternalAddress
+        stats.spacing = model.spacing
+        mark?.spacing = model.spacing
         stats.show(model.stats)
         mark?.isShowing = !(model.isHiding || !model.hasAccess)
     }

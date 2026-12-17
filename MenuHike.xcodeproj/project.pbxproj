@@ -230,6 +230,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Menu Hike";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 kaneru";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = jp.kaneru.menuhike;
 				PRODUCT_NAME = MenuHike;
@@ -247,6 +248,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Menu Hike";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 kaneru";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = jp.kaneru.menuhike;
 				PRODUCT_NAME = MenuHike;

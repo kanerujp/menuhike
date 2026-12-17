@@ -7,6 +7,9 @@ if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--render-setti
 }
 #endif
 
+// Menu Hike's own icons get their space from `NSStatusItem.fit`, so it can change without a restart.
+UserDefaults.standard.set(0, forKey: Spacing.key)
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
