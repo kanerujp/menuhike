@@ -1,0 +1,101 @@
+import XCTest
+
+private final class FakeStore: AppListStore {
+    var data: Data?
+    var writes = 0
+    var refuseWrites = false
+    var onRead: ((FakeStore) -> Void)?
+    init(_ apps: [(String, Bool)]) { data = FakeStore.encode(apps) }
+    func read() -> Data? { let d = data; onRead?(self); return d }
+    func write(_ d: Data) -> Bool { if refuseWrites { return false }; writes += 1; data = d; return true }
+    var state: [String: Bool] { Dictionary(uniqueKeysWithValues: AppListCodec.apps(in: data!)!.map { ($0.id, $0.isAllowed) }) }
+
+    static func encode(_ apps: [(String, Bool)]) -> Data {
+        var list: [Any] = [["adhocBinary": ["_0": "x"]], ["isAllowed": true, "other": 7]]
+        for (id, on) in apps {
+            list.append(["bundle": ["_0": id]])
+            list.append(["location": ["bundle": ["_0": id]], "menuItemLocations": [["bundle": ["_0": id]]], "isAllowed": on])
+        }
+        return try! PropertyListSerialization.data(fromPropertyList: list, format: .binary, options: 0)
+    }
+}
+
+final class HideControllerTests: XCTestCase {
+    private var url: URL!
+    override func setUp() { url = FileManager.default.temporaryDirectory.appending(path: "mh-\(UUID())/hidden.json") }
+    override func tearDown() { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+
+    func testHideThenShowRestoresTheList() throws {
+        let s = FakeStore([("a", true), ("b", true), ("off", false)]), start = s.data!
+        let c = HideController(store: s, journalURL: url)
+        try c.apply(hiding: ["a"])
+        XCTAssertEqual(s.state, ["a": false, "b": true, "off": false])
+        try c.apply(hiding: [])
+        XCTAssertEqual(try list(s.data!), try list(start))
+        XCTAssertTrue(c.journal.isEmpty)
+    }
+
+    func testNeverShowsAnAppTheUserTurnedOff() throws {
+        let s = FakeStore([("a", true), ("off", false)])
+        let c = HideController(store: s, journalURL: url)
+        try c.apply(hiding: ["a", "off"])
+        XCTAssertEqual(c.journal, ["a"])
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true, "off": false])
+    }
+
+    func testChangingTheSelectionOnlyMovesTheDifference() throws {
+        let s = FakeStore([("a", true), ("b", true), ("c", true)])
+        let c = HideController(store: s, journalURL: url)
+        try c.apply(hiding: ["a", "b"])
+        try c.apply(hiding: ["b", "c"])
+        XCTAssertEqual(s.state, ["a": true, "b": false, "c": false])
+        XCTAssertEqual(s.writes, 2)
+        try c.apply(hiding: ["b", "c"])
+        XCTAssertEqual(s.writes, 2, "nothing to change, nothing written")
+    }
+
+    func testRestoresAfterACrash() throws {
+        let s = FakeStore([("a", true), ("b", true)])
+        try HideController(store: s, journalURL: url).apply(hiding: ["a"])
+        let reopened = HideController(store: s, journalURL: url)
+        XCTAssertEqual(reopened.journal, ["a"])
+        try reopened.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true, "b": true])
+    }
+
+    func testFailedWriteKeepsTheJournal() throws {
+        let s = FakeStore([("a", true)])
+        let c = HideController(store: s, journalURL: url)
+        s.refuseWrites = true
+        XCTAssertThrowsError(try c.apply(hiding: ["a"])) { XCTAssertEqual($0 as? HideError, .notApplied) }
+        XCTAssertEqual(HideController(store: s, journalURL: url).journal, ["a"])
+        s.refuseWrites = false
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true])
+    }
+
+    func testKeepsAChangeMadeByAnotherProgramMeanwhile() throws {
+        let s = FakeStore([("a", true), ("b", true)])
+        let c = HideController(store: s, journalURL: url)
+        var once = true
+        s.onRead = { if once { once = false; $0.data = FakeStore.encode([("a", true), ("b", false)]) } }
+        try c.apply(hiding: ["a"])
+        XCTAssertEqual(s.state, ["a": false, "b": false])
+        XCTAssertEqual(c.journal, ["a"])
+    }
+
+    func testUnreadableOrUnknownListIsNeverWritten() {
+        let s = FakeStore([("a", true)])
+        let c = HideController(store: s, journalURL: url)
+        s.data = nil
+        XCTAssertThrowsError(try c.apply(hiding: ["a"])) { XCTAssertEqual($0 as? HideError, .noAccess) }
+        s.data = Data("not a list".utf8)
+        XCTAssertThrowsError(try c.apply(hiding: ["a"])) { XCTAssertEqual($0 as? HideError, .unknownFormat) }
+        XCTAssertEqual(s.writes, 0)
+    }
+
+    private func list(_ d: Data) throws -> NSArray {
+        try XCTUnwrap(try PropertyListSerialization.propertyList(from: d, format: nil) as? NSArray)
+    }
+}

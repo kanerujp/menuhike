@@ -1,0 +1,56 @@
+import AppKit
+
+/// The "m" in the menu bar: solid while icons are hidden, outlined while they are showing.
+final class MarkItem: NSObject {
+    var onClick: () -> Void = {}
+    var onSettings: () -> Void = {}
+    var isShowing = false { didSet { refresh() } }
+
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let solid = MarkItem.image("menubar-m")
+    private let outline = MarkItem.image("menubar-m-outline")
+
+    override init() {
+        super.init()
+        item.autosaveName = "MenuHikeMark"
+        item.button?.target = self
+        item.button?.action = #selector(click)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        item.button?.setAccessibilityLabel("Menu Hike")
+        refresh()
+    }
+
+    private func refresh() {
+        item.button?.image = isShowing ? outline : solid
+        item.button?.toolTip = isShowing ? "クリックでアイコンを隠す" : "クリックで隠したアイコンを出す"
+        item.button?.setAccessibilityValue(isShowing ? "表示中" : "非表示中")
+    }
+
+    @objc private func click() {
+        let event = NSApp.currentEvent
+        guard event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true else { return onClick() }
+        let menu = NSMenu()
+        let settings = menu.addItem(withTitle: "設定…", action: #selector(openSettings), keyEquivalent: ",")
+        settings.target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "元に戻して終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        item.menu = menu
+        item.button?.performClick(nil)
+        item.menu = nil
+    }
+
+    @objc private func openSettings() { onSettings() }
+
+    /// Both states share one canvas, so the neighbours never move.
+    private static func image(_ name: String) -> NSImage {
+        let mark = Bundle.main.url(forResource: name, withExtension: "svg").flatMap(NSImage.init(contentsOf:)) ?? NSImage()
+        let size = NSSize(width: 20, height: 16)
+        let image = NSImage(size: size, flipped: false) { _ in
+            mark.draw(in: NSRect(x: (size.width - mark.size.width) / 2, y: (size.height - mark.size.height) / 2,
+                                 width: mark.size.width, height: mark.size.height))
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+}

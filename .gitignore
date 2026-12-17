@@ -1,0 +1,11 @@
+build/
+DerivedData/
+xcuserdata/
+.DS_Store
+prototype/**/backup/
+prototype/**/state/
+prototype/**/run/
+prototype/**/build/
+prototype/**/*.app/
+prototype/**/*.before-*.swift
+prototype/**/main.before-*

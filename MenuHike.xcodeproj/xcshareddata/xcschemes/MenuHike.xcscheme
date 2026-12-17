@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="2730" version="1.7">
+<BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES"><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="4D4800000000000000000009" BuildableName="MenuHike.app" BlueprintName="MenuHike" ReferencedContainer="container:MenuHike.xcodeproj"/></BuildActionEntry></BuildActionEntries></BuildAction>
+<TestAction buildConfiguration="Debug"><Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="4D480000000000000000000A" BuildableName="MenuHikeTests.xctest" BlueprintName="MenuHikeTests" ReferencedContainer="container:MenuHike.xcodeproj"/></TestableReference></Testables></TestAction>
+<LaunchAction buildConfiguration="Debug"><BuildableProductRunnable><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="4D4800000000000000000009" BuildableName="MenuHike.app" BlueprintName="MenuHike" ReferencedContainer="container:MenuHike.xcodeproj"/></BuildableProductRunnable></LaunchAction>
+</Scheme>
