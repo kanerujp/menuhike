@@ -4,6 +4,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = AppModel()
     private var mark: MarkItem?
+    private let stats = StatItems()
     private var window: NSWindow?
     private var terminate: DispatchSourceSignal?
 
@@ -19,9 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mark.onClick = { [weak self] in self?.markClicked() }
         mark.onSettings = { [weak self] in self?.showSettings() }
         self.mark = mark
-        model.onChange = { [weak self] in self?.refreshMark() }
+        stats.onClick = { [weak self] in self?.showSettings() }
+        model.onChange = { [weak self] in self?.refresh() }
         model.start()
-        refreshMark()
+        refresh()
         if !model.hasAccess || model.applied.isEmpty { showSettings() }
     }
 
@@ -40,7 +42,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !model.setHiding(!model.isHiding) { showSettings() }
     }
 
-    private func refreshMark() {
+    private func refresh() {
+        stats.show(model.stats)
         mark?.isShowing = !(model.isHiding || !model.hasAccess)
     }
 
@@ -63,8 +66,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Not shown while the app is an accessory, but it makes ⌘W and ⌘Q work in the settings window.
     private func makeMenu() -> NSMenu {
         let menu = NSMenu(), item = NSMenuItem(), sub = NSMenu()
-        sub.addItem(withTitle: "閉じる", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        sub.addItem(withTitle: "Menu Hikeを終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        sub.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        sub.addItem(withTitle: String(localized: "Quit Menu Hike"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.submenu = sub
         menu.addItem(item)
         return menu

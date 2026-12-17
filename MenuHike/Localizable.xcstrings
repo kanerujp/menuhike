@@ -1,0 +1,476 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (not running)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（起動していません）"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        }
+      }
+    },
+    "Always Shown": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつも出す"
+          }
+        }
+      }
+    },
+    "Apply": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反映"
+          }
+        }
+      }
+    },
+    "Choose File…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを選ぶ…"
+          }
+        }
+      }
+    },
+    "Click icons above, or drag them here, to hide them": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隠したいアイコンを、上からクリックかドラッグで入れてください"
+          }
+        }
+      }
+    },
+    "Click to hide the icons": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックでアイコンを隠す"
+          }
+        }
+      }
+    },
+    "Click to show the hidden icons": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックで隠したアイコンを出す"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        }
+      }
+    },
+    "Dimmed apps aren’t running": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薄く見えるアプリは、起動していません"
+          }
+        }
+      }
+    },
+    "Discard Changes": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更を取り消す"
+          }
+        }
+      }
+    },
+    "Everything is hidden": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて隠します"
+          }
+        }
+      }
+    },
+    "First, allow access to one file": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初に、ファイルを1つだけ許可してください"
+          }
+        }
+      }
+    },
+    "Hiding": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非表示中"
+          }
+        }
+      }
+    },
+    "How busy the GPU is": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPUの使用率"
+          }
+        }
+      }
+    },
+    "How busy the Mac’s CPU is": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac全体のCPUの使用率"
+          }
+        }
+      }
+    },
+    "Icons": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコン"
+          }
+        }
+      }
+    },
+    "Keep hidden icons to the left of the “m”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隠すアイコンを「m」の左にまとめる"
+          }
+        }
+      }
+    },
+    "Memory": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモリ"
+          }
+        }
+      }
+    },
+    "Memory %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモリ %@"
+          }
+        }
+      }
+    },
+    "Menu Hike uses one macOS settings file to show and hide menu bar icons. It changes only the switches of the apps you choose.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーのアイコンを出し入れするために、macOSの設定ファイルを1つ使います。変えるのは、あとで選ぶアプリの表示スイッチだけです。"
+          }
+        }
+      }
+    },
+    "Moves it to Always Shown": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつも出す側に移します"
+          }
+        }
+      }
+    },
+    "Moves it to Usually Hidden": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんは隠す側に移します"
+          }
+        }
+      }
+    },
+    "Network": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通信量"
+          }
+        }
+      }
+    },
+    "Nothing was changed, because Menu Hike couldn’t save its record.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録を保存できなかったので、何も変えていません。"
+          }
+        }
+      }
+    },
+    "Off in System Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定でオフ"
+          }
+        }
+      }
+    },
+    "Puts the “m” to the left of the icons that stay visible. Turn this off to go back to the original order.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「m」を、出しておくアイコンの左端に置きます。オフにすると元の並びに戻ります。"
+          }
+        }
+      }
+    },
+    "Quit Menu Hike": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu Hikeを終了"
+          }
+        }
+      }
+    },
+    "Restore Icons and Quit": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻して終了"
+          }
+        }
+      }
+    },
+    "Select “%@”, then click Allow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を選んで「許可」を押してください"
+          }
+        }
+      }
+    },
+    "Sending %@, receiving %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信 %1$@、受信 %2$@"
+          }
+        }
+      }
+    },
+    "Sending speed above, receiving speed below": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上が送信、下が受信の速さ"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定…"
+          }
+        }
+      }
+    },
+    "Share of memory in use": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使っているメモリの割合"
+          }
+        }
+      }
+    },
+    "Show in the Menu Bar": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーに出す項目"
+          }
+        }
+      }
+    },
+    "Showing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示中"
+          }
+        }
+      }
+    },
+    "Stopped, because a backup copy couldn’t be saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控えを保存できなかったので、中止しました。"
+          }
+        }
+      }
+    },
+    "That’s a different file. Choose “%@”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "違うファイルが選ばれました。「%@」を選んでください。"
+          }
+        }
+      }
+    },
+    "The file couldn’t be read. Choose it again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを読めませんでした。もう一度選んでください。"
+          }
+        }
+      }
+    },
+    "The icons couldn’t be rearranged. You can move them yourself by holding ⌘ and dragging.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "並べ替えができませんでした。アイコンの位置は、⌘を押しながらドラッグして直せます。"
+          }
+        }
+      }
+    },
+    "The icons couldn’t be switched. Wait a moment, then try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切り替えられませんでした。少し待って、もう一度試してください。"
+          }
+        }
+      }
+    },
+    "The settings file can’t be read. Allow access again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定ファイルを読めません。もう一度、許可してください。"
+          }
+        }
+      }
+    },
+    "To reorder these, hold ⌘ and drag them in the menu bar.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "並べ替えは、メニューバーで⌘を押しながらドラッグします。"
+          }
+        }
+      }
+    },
+    "Usage": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用状況"
+          }
+        }
+      }
+    },
+    "Usually Hidden": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんは隠す"
+          }
+        }
+      }
+    },
+    "You have changes to apply": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ反映していない変更があります"
+          }
+        }
+      }
+    },
+    "macOS seems to store this setting differently now. To be safe, nothing was changed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSの設定の形が変わったようです。安全のため、何も変えていません。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

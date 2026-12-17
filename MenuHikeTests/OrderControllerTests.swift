@@ -1,0 +1,63 @@
+import XCTest
+
+private final class FakeOrder: ItemOrderStore {
+    var places: [String: Double]?
+    var writes = 0
+    init(_ p: [String: Double]?) { places = p }
+    func read() -> [String: Double]? { places }
+    func write(_ changes: [String: Double?]) -> Bool {
+        guard places != nil else { return false }
+        writes += 1
+        for (k, v) in changes { places![k] = v }
+        return true
+    }
+    /// Names from left to right.
+    var bar: [String] { places!.sorted { $0.value > $1.value }.map(\.key) }
+}
+
+final class OrderControllerTests: XCTestCase {
+    private var url: URL!
+    private let mark = "status:MenuHike::MenuHikeMark"
+    private let start: [String: Double] = ["module:Clock": 0, "status:drive::Item-0": 100, "status:MenuHike::MenuHikeMark": 200, "status:MenuHike::MenuHike.cpu": 300, "status:zoom::Item-0": 250]
+    override func setUp() { url = FileManager.default.temporaryDirectory.appending(path: "mh-\(UUID())/order.json") }
+    override func tearDown() { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+
+    func testHiddenIconsGoLeftOfTheMarkAndTheRestStays() throws {
+        let s = FakeOrder(start)
+        try OrderController(store: s, journalURL: url).arrange(hidden: ["drive", "zoom"])
+        XCTAssertEqual(s.bar, ["status:zoom::Item-0", "status:drive::Item-0", mark, "status:MenuHike::MenuHike.cpu", "module:Clock"])
+        XCTAssertEqual(s.places!["status:MenuHike::MenuHike.cpu"], 300)
+        XCTAssertEqual(s.places!["module:Clock"], 0)
+    }
+
+    func testDoesNothingWhenAlreadyInPlace() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive"])
+        try c.arrange(hidden: ["drive"])
+        XCTAssertEqual(s.writes, 1)
+    }
+
+    func testAnIconNoLongerHiddenGoesBack() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive", "zoom"])
+        try c.arrange(hidden: ["zoom"])
+        XCTAssertEqual(s.places!["status:drive::Item-0"], 100)
+        XCTAssertEqual(s.bar.prefix(2), ["status:zoom::Item-0", mark])
+    }
+
+    func testRestoreUndoesEverythingEvenAfterARelaunch() throws {
+        let s = FakeOrder(start)
+        try OrderController(store: s, journalURL: url).arrange(hidden: ["drive", "new"])
+        XCTAssertNotNil(s.places!["status:new::Item-0"])
+        let again = OrderController(store: s, journalURL: url)
+        try again.restore()
+        XCTAssertEqual(s.places, start)
+        XCTAssertTrue(again.movedItems.isEmpty)
+    }
+
+    func testWithoutAccessNothingIsRecorded() {
+        let c = OrderController(store: FakeOrder(nil), journalURL: url)
+        XCTAssertThrowsError(try c.arrange(hidden: ["drive"])) { XCTAssertEqual($0 as? OrderError, .noAccess) }
+        XCTAssertTrue(c.movedItems.isEmpty)
+    }
+}

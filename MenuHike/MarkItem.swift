@@ -22,18 +22,18 @@ final class MarkItem: NSObject {
 
     private func refresh() {
         item.button?.image = isShowing ? outline : solid
-        item.button?.toolTip = isShowing ? "クリックでアイコンを隠す" : "クリックで隠したアイコンを出す"
-        item.button?.setAccessibilityValue(isShowing ? "表示中" : "非表示中")
+        item.button?.toolTip = isShowing ? String(localized: "Click to hide the icons") : String(localized: "Click to show the hidden icons")
+        item.button?.setAccessibilityValue(isShowing ? String(localized: "Showing") : String(localized: "Hiding"))
     }
 
     @objc private func click() {
         let event = NSApp.currentEvent
         guard event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true else { return onClick() }
         let menu = NSMenu()
-        let settings = menu.addItem(withTitle: "設定…", action: #selector(openSettings), keyEquivalent: ",")
+        let settings = menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "元に戻して終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Restore Icons and Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         item.button?.performClick(nil)
         item.menu = nil
