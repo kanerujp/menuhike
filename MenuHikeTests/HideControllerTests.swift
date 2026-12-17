@@ -102,6 +102,35 @@ final class HideControllerTests: XCTestCase {
         XCTAssertTrue(HideController(store: FakeStore([("a", false)]), journalURL: url, fallback: ["a"]).journal.isEmpty)
     }
 
+    func testLendsAnAppTheUserTurnedOffAndPutsItBack() throws {
+        let s = FakeStore([("a", true), ("off", false), ("other", false)])
+        let c = HideController(store: s, journalURL: url), chosen: Set<String> = ["a", "off"]
+        try c.apply(hiding: chosen)
+        XCTAssertEqual(s.state, ["a": false, "off": false, "other": false])
+        for _ in 0..<2 {
+            try c.apply(hiding: [], lending: ["off"])
+            XCTAssertEqual(s.state, ["a": true, "off": true, "other": false])
+            try c.apply(hiding: chosen)
+            XCTAssertEqual(s.state, ["a": false, "off": false, "other": false])
+            XCTAssertEqual(c.journal, ["a"], "the app that was off must not be switched on later")
+        }
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true, "off": false, "other": false])
+        XCTAssertFalse(c.hasChangedSomething)
+    }
+
+    func testALentAppGoesBackToOffAfterACrash() throws {
+        let s = FakeStore([("a", true), ("off", false)])
+        let c = HideController(store: s, journalURL: url)
+        try c.apply(hiding: ["a", "off"])
+        try c.apply(hiding: [], lending: ["off"])
+        let reopened = HideController(store: s, journalURL: url)
+        XCTAssertTrue(reopened.hasChangedSomething)
+        try reopened.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true, "off": false])
+        XCTAssertFalse(reopened.hasChangedSomething)
+    }
+
     func testKeepsAChangeMadeByAnotherProgramMeanwhile() throws {
         let s = FakeStore([("a", true), ("b", true)])
         let c = HideController(store: s, journalURL: url)

@@ -13,8 +13,8 @@ struct SettingsView: View {
         }
     }
 
-    private var usable: [AppRow] { model.rows.filter { !$0.isOffInSystem } }
-    private var off: [AppRow] { model.rows.filter(\.isOffInSystem) }
+    private var usable: [AppRow] { model.rows.filter { !$0.isOffInSystem || model.draft.contains($0.id) } }
+    private var off: [AppRow] { model.rows.filter { $0.isOffInSystem && !model.draft.contains($0.id) } }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -187,15 +187,15 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Empty Icons").font(.headline)
             VStack(alignment: .leading, spacing: 10) {
-                ForEach($model.draftSpacers) { $spacer in
+                ForEach(model.draftSpacers) { spacer in
                     HStack(spacing: 12) {
                         Image(nsImage: EmptyIconItems.outline(CGFloat(spacer.width))).foregroundStyle(.secondary)
                             .frame(width: CGFloat(EmptyIcon.widths.upperBound))
-                        Slider(value: Binding { Double(spacer.width) } set: { spacer.width = Int($0) },
+                        Slider(value: Binding { Double(spacer.width) } set: { model.setWidth(Int($0), ofSpacer: spacer.id) },
                                in: Double(EmptyIcon.widths.lowerBound)...Double(EmptyIcon.widths.upperBound), step: Double(EmptyIcon.step))
                             .accessibilityLabel("Width")
                         Text(spacer.width, format: .number).monospacedDigit().frame(width: 24, alignment: .trailing)
-                        Button { model.draftSpacers.removeAll { $0.id == spacer.id } } label: {
+                        Button { model.removeSpacer(spacer.id) } label: {
                             Label("Remove", systemImage: "minus.circle").labelStyle(.iconOnly)
                         }
                         .buttonStyle(.borderless).help("Remove")
@@ -340,9 +340,9 @@ struct SettingsView: View {
                 zone("Always Shown", rows: usable.filter { !model.draft.contains($0.id) }, hides: false)
                 zone("Usually Hidden", rows: usable.filter { model.draft.contains($0.id) }, hides: true)
                 if !off.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Off in System Settings").font(.headline)
-                        Text(off.map(\.name).formatted(.list(type: .and, width: .narrow))).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        zone("Off in System Settings", rows: off, hides: false)
+                        Text("Move one to Usually Hidden, and clicking the “m” shows it too.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -400,7 +400,7 @@ struct SettingsView: View {
             .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
             .contentShape(.rect)
             .dropDestination(for: String.self) { ids, _ in
-                let known = ids.filter { id in usable.contains { $0.id == id } }
+                let known = ids.filter { id in model.rows.contains { $0.id == id } }
                 known.forEach { move($0, hide: hides) }
                 return !known.isEmpty
             }
@@ -476,7 +476,7 @@ enum SettingsPreview {
         let rows = [row("Calendar", "/System/Applications/Calendar.app"), row("Google Drive", "/Applications/Google Drive.app"),
                     row("Morisawa Desktop Manager", "/System/Applications/Font Book.app"), row("Magnet", "/Applications/Magnet.app"),
                     row("Music", "/System/Applications/Music.app", running: false), row("Notes", "/System/Applications/Notes.app"),
-                    row("Slack", "/Applications/Slack.app", off: true), row("Figma", "/Applications/Figma.app", off: true)]
+                    row("Slack", "/Applications/Slack.app", off: true), row("Figma", "/Applications/Figma.app", off: true)] + [SystemIcon.wifi, .bluetooth, .battery, .focus, .inputMenu].map { $0.row(isOff: false) } + [SystemIcon.sound, .nowPlaying].map { $0.row(isOff: true) }
         let spacingRows = rows.prefix(5).enumerated().map { n, r in
             SpacingRow(id: r.id, name: r.name, icon: r.icon, kind: n == 0 ? .hasWindows : n == 3 ? .protected : .menuBarOnly, isBehind: n != 1)
         }
@@ -489,12 +489,14 @@ enum SettingsPreview {
             ("about", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("access", AppModel(sample: [], hidden: [], draft: [], hasAccess: false)),
             ("empty", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
-            ("chosen", AppModel(sample: rows, hidden: [], draft: ["Google Drive", "Magnet"], hasAccess: true))]
+            ("all", AppModel(sample: SystemIcon.allCases.map { $0.row(isOff: $0 == .hearing) }, hidden: [], draft: [], hasAccess: true)),
+            ("chosen", AppModel(sample: rows, hidden: [], draft: ["Google Drive", "Magnet", SystemIcon.bluetooth.id], hasAccess: true))]
         NSApplication.shared.setActivationPolicy(.prohibited)
+        pressEmptyIconButtons()
         for (name, model) in states {
             for dark in [false, true] {
                 let view = NSHostingView(rootView: SettingsView(model: model, tab: name == "usage" ? .usage : name == "general" ? .general : name == "about" ? .about : name.hasPrefix("spacing") ? .spacing : .icons).background(Color(nsColor: .windowBackgroundColor)))
-                view.frame = NSRect(x: 0, y: 0, width: 560, height: 560)
+                view.frame = NSRect(x: 0, y: 0, width: 560, height: name == "empty" ? 900 : 560)
                 let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
                 window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 window.contentView = view
@@ -508,6 +510,36 @@ enum SettingsPreview {
         renderBar(to: folder.appending(path: "bar.png"))
         renderPanels(to: folder)
     }
+
+    /// Presses Add and Remove like a user would. A mistake in there once made the app crash.
+    private static func pressEmptyIconButtons() {
+        let model = AppModel(sample: [], hidden: [], draft: [], spacers: [EmptyIcon(id: 1), EmptyIcon(id: 2, width: 40), EmptyIcon(id: 3)], hasAccess: true)
+        let view = NSHostingView(rootView: SettingsView(model: model, tab: .spacing))
+        view.frame = NSRect(x: 0, y: 0, width: 560, height: 900)
+        let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        window.orderFrontRegardless()
+        window.setFrameOrigin(NSPoint(x: -5000, y: -5000))
+        /// Clicks down a column until the number of empty icons changes.
+        func press(_ name: String, x: CGFloat) {
+            let before = model.draftSpacers.map(\.id)
+            for y in stride(from: CGFloat(100), to: 890, by: 6) {
+                view.layoutSubtreeIfNeeded()
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: 900 - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                       windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1).map(window.sendEvent)
+                }
+                RunLoop.current.run(until: .now + 0.02)
+                if model.draftSpacers.map(\.id) != before { return print("\(name): \(before) → \(model.draftSpacers.map(\.id))") }
+            }
+            print("\(name): nothing was pressed"); exit(1)
+        }
+        for _ in 0..<3 { press("Remove", x: CGFloat(removeX)) }
+        press("Add", x: 505)
+        press("Remove", x: CGFloat(removeX))
+        window.orderOut(nil)
+    }
+    private static let removeX = 517
 
     /// The numbers at 2x on a dark and a light bar, enlarged four times.
     private static func renderBar(to file: URL) {

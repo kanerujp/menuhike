@@ -8,7 +8,7 @@ struct AppRow: Identifiable {
     let name: String
     let icon: NSImage
     let isRunning: Bool
-    /// Switched off in System Settings by the user, so not ours to show or hide.
+    /// Switched off in System Settings by the user. Shown only if the user also chose it here.
     let isOffInSystem: Bool
 }
 
@@ -28,6 +28,8 @@ final class AppModel {
     private(set) var rows: [AppRow] = []
     private(set) var isHiding = false
     private(set) var applied: Set<String>
+    /// The chosen apps that are off in System Settings. They show only while the hidden icons do.
+    private var lendable: Set<String> = []
     /// What the settings window shows. Takes effect with Apply.
     var draft: Set<String>
     var problem: String?
@@ -66,10 +68,11 @@ final class AppModel {
 
     @ObservationIgnored var onChange: () -> Void = {}
     @ObservationIgnored private let controller: HideController?
+    @ObservationIgnored private let system: SystemIconController?
     @ObservationIgnored private let order: OrderController?
     @ObservationIgnored private let spacingStore: SpacingStore?
     @ObservationIgnored private let log = Logger(subsystem: "jp.kaneru.menuhike", category: "hide")
-    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt", lookKey = "look", spacersKey = "spacers", autoHideKey = "autoHideSeconds"
+    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt", lookKey = "look", spacersKey = "spacers", autoHideKey = "autoHideSeconds", lendableKey = "lendableApps"
     static let folder = URL.applicationSupportDirectory.appending(path: "MenuHike")
 
     var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress || draftSpacing != spacing || draftSpacers != spacers || draftAutoHide != autoHide }
@@ -85,8 +88,10 @@ final class AppModel {
         let saved = Set(UserDefaults.standard.stringArray(forKey: Self.key) ?? [])
         order = OrderController(store: SystemItemOrderStore(), journalURL: Self.folder.appending(path: "order.json"))
         controller = HideController(store: SystemAppListStore(), journalURL: Self.folder.appending(path: "hidden.json"), fallback: saved)
+        system = SystemIconController(store: SystemIconSettings(), journalURL: Self.folder.appending(path: "system.json"), fallback: saved)
         applied = saved
         draft = saved
+        lendable = Set(UserDefaults.standard.stringArray(forKey: Self.lendableKey) ?? []).intersection(saved)
         let savedStats = Set((UserDefaults.standard.stringArray(forKey: Self.statsKey) ?? []).compactMap(StatKind.init))
         stats = savedStats
         draftStats = savedStats
@@ -102,6 +107,7 @@ final class AppModel {
     /// For rendering the window without touching the Mac's settings.
     init(sample rows: [AppRow], hidden: Set<String>, draft: Set<String>, stats: Set<StatKind> = [], spacing: (Int, Int, [SpacingRow]) = (16, 16, []), spacers: [EmptyIcon] = [], hasAccess: Bool) {
         controller = nil
+        system = nil
         spacingStore = nil
         order = nil
         self.rows = rows; applied = hidden; self.draft = draft; self.stats = stats; draftStats = stats; self.hasAccess = hasAccess
@@ -142,7 +148,7 @@ final class AppModel {
         do {
             let apps = try controller.apps()
             hasAccess = true
-            rows = apps.compactMap { row($0, hiddenByUs: controller.journal.contains($0.id)) }
+            rows = (apps.compactMap { row($0, isOff: controller.lent.contains($0.id) || !$0.isAllowed && !controller.journal.contains($0.id)) } + (system?.available(places: order?.knownPlaces ?? []) ?? []).map { $0.icon.row(isOff: $0.isOff) })
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             readSpacing(apps)
         } catch HideError.noAccess {
@@ -158,25 +164,29 @@ final class AppModel {
     /// Shows every icon Menu Hike has hidden. For quitting, so it tries a few times and needs no window.
     func restore() -> Bool {
         guard let controller else { return true }
-        for attempt in 0..<3 where !controller.journal.isEmpty {
-            if attempt > 0 { Thread.sleep(forTimeInterval: 0.3) }
-            do {
-                try controller.apply(hiding: [])
-                log.notice("restored")
-                return true
-            } catch { log.error("restore: \(String(describing: error))") }
+        /// Each part is tried even if the other fails.
+        func done(_ part: () throws -> Void) -> Bool {
+            for attempt in 0..<3 {
+                if attempt > 0 { Thread.sleep(forTimeInterval: 0.3) }
+                do { try part(); return true } catch { log.error("restore: \(String(describing: error))") }
+            }
+            return false
         }
-        return controller.journal.isEmpty
+        let apps = !controller.hasChangedSomething || done { try controller.apply(hiding: []) }
+        let icons = system.map { system in system.journal.isEmpty || done { try system.apply(hiding: []) } } ?? true
+        log.notice("restored apps=\(apps) system=\(icons)")
+        return apps && icons
     }
 
     @discardableResult
     func setHiding(_ hide: Bool) -> Bool {
         guard let controller else { return false }
         do {
-            try controller.apply(hiding: hide ? applied : [])
+            try controller.apply(hiding: hide ? applied : [], lending: hide ? [] : lendable)
             isHiding = hide
             problem = nil
-            log.notice("hiding=\(hide) count=\(controller.journal.count)")
+            do { try system?.apply(hiding: hide ? applied : [], lending: hide ? [] : lendable) } catch { report(error) }
+            log.notice("hiding=\(hide) count=\(controller.journal.count) system=\(self.system?.journal.count ?? 0)")
         } catch {
             if error as? HideError == .noAccess { hasAccess = false }
             report(error)
@@ -252,6 +262,14 @@ final class AppModel {
         }
     }
 
+    // By ID, so a row that has just gone away is never read.
+    func removeSpacer(_ id: Int) { draftSpacers.removeAll { $0.id == id } }
+
+    func setWidth(_ width: Int, ofSpacer id: Int) {
+        guard let n = draftSpacers.firstIndex(where: { $0.id == id }) else { return }
+        draftSpacers[n].width = width
+    }
+
     func discardDraft() { draftSpacing = spacing; draftSpacers = spacers; draftAutoHide = autoHide; draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
 
     func applyDraft() {
@@ -281,15 +299,18 @@ final class AppModel {
             draftGathers = gathers
             return
         }
-        let previous = applied
+        let previous = applied, previousLendable = lendable
         applied = draft
+        lendable = applied.intersection(rows.filter(\.isOffInSystem).map(\.id))
         let wanted = draftGathers, gathered = (wanted || gathers) ? arrange(wanted) : true
         if gathered { gathers = wanted; UserDefaults.standard.set(gathers, forKey: Self.gathersKey) } else { draftGathers = gathers }
         if setHiding(true) {
             UserDefaults.standard.set(applied.sorted(), forKey: Self.key)
+            UserDefaults.standard.set(lendable.sorted(), forKey: Self.lendableKey)
             if !gathered { problem = Self.orderProblem }
         } else {
             applied = previous
+            lendable = previousLendable
             if gathers { _ = arrange(true) }
         }
         reload()
@@ -344,7 +365,7 @@ final class AppModel {
         try Data(contentsOf: file).write(to: folder.appending(path: "\(name)-\(stamp).plist"))
     }
 
-    private func row(_ app: MenuBarApp, hiddenByUs: Bool) -> AppRow? {
+    private func row(_ app: MenuBarApp, isOff: Bool) -> AppRow? {
         guard app.id != Bundle.main.bundleIdentifier,
               let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.id) else { return nil }
         let name = FileManager.default.displayName(atPath: url.path)
@@ -352,7 +373,7 @@ final class AppModel {
                       name: name.hasSuffix(".app") ? String(name.dropLast(4)) : name,
                       icon: NSWorkspace.shared.icon(forFile: url.path),
                       isRunning: !NSRunningApplication.runningApplications(withBundleIdentifier: app.id).isEmpty,
-                      isOffInSystem: !app.isAllowed && !hiddenByUs)
+                      isOffInSystem: isOff)
     }
 
     private func report(_ error: Error) {

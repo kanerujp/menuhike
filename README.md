@@ -17,6 +17,8 @@ Menu Hike is still in development (0.1). There is no download yet, so you need t
 ## What it does
 
 - **Hides icons:** Click the “m” to hide or show the icons of the apps you choose. A solid “m” means they are hidden, and an outlined “m” means they are showing.
+- **Includes macOS icons:** Wi-Fi, Bluetooth, Battery, Focus, Sound and the others can be hidden the same way, except for the clock and Control Center.
+- **Brings back what you turned off:** Icons you switched off in System Settings can show only while the hidden ones do.
 - **Hides them again:** If you like, the icons go back into hiding after 5 seconds to 1 minute.
 - **Keeps them together:** Hidden icons are gathered to the left of the “m”. Turn this off to go back to the original order.
 - **Changes the spacing:** Icons can sit closer together than the macOS standard.

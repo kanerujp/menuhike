@@ -30,6 +30,17 @@ final class OrderControllerTests: XCTestCase {
         XCTAssertEqual(s.places!["module:Clock"], 0)
     }
 
+    func testASystemIconGoesLeftOfTheMarkAndBack() throws {
+        var places = start
+        places["module:Bluetooth"] = 60
+        let s = FakeOrder(places), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: [SystemIcon.bluetooth.id])
+        XCTAssertGreaterThan(s.places!["module:Bluetooth"]!, s.places![mark]!)
+        XCTAssertEqual(s.places!.count, places.count)
+        try c.arrange(hidden: [])
+        XCTAssertEqual(s.places!["module:Bluetooth"], 60)
+    }
+
     func testANewItemOfOursStartsJustRightOfTheMark() throws {
         let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
         try c.arrange(hidden: ["drive"])

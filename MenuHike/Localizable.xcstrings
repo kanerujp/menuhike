@@ -61,6 +61,16 @@
         }
       }
     },
+    "Accessibility Shortcuts" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセシビリティのショートカット"
+          }
+        }
+      }
+    },
     "Activity Monitor" : {
       "localizations" : {
         "ja" : {
@@ -181,6 +191,16 @@
         }
       }
     },
+    "Battery" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バッテリー"
+          }
+        }
+      }
+    },
     "Choose File…" : {
       "localizations" : {
         "ja" : {
@@ -291,6 +311,16 @@
         }
       }
     },
+    "Display" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスプレイ"
+          }
+        }
+      }
+    },
     "Empty Icon" : {
       "localizations" : {
         "ja" : {
@@ -331,12 +361,32 @@
         }
       }
     },
+    "Fast User Switching" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファストユーザスイッチ"
+          }
+        }
+      }
+    },
     "First, allow access to one file" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最初に、ファイルを1つだけ許可してください"
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集中モード"
           }
         }
       }
@@ -367,6 +417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ウインドウのあるアプリです。先に作業を保存してください。"
+          }
+        }
+      }
+    },
+    "Hearing" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聴覚"
           }
         }
       }
@@ -431,6 +491,16 @@
         }
       }
     },
+    "Input Menu" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力メニュー"
+          }
+        }
+      }
+    },
     "It didn’t quit. It changes after you restart the Mac." : {
       "localizations" : {
         "ja" : {
@@ -467,6 +537,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隠すアイコンを「m」の左にまとめる"
+          }
+        }
+      }
+    },
+    "Keyboard Brightness" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードの輝度"
           }
         }
       }
@@ -601,6 +681,16 @@
         }
       }
     },
+    "Move one to Usually Hidden, and clicking the “m” shows it too." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ふだんは隠す」に移すと、「m」を押したときに一緒に出せます。"
+          }
+        }
+      }
+    },
     "Moves it to Always Shown" : {
       "localizations" : {
         "ja" : {
@@ -617,6 +707,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ふだんは隠す側に移します"
+          }
+        }
+      }
+    },
+    "Music Recognition" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージック認識"
           }
         }
       }
@@ -687,6 +787,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在"
+          }
+        }
+      }
+    },
+    "Now Playing" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中"
           }
         }
       }
@@ -821,6 +931,16 @@
         }
       }
     },
+    "Screen Mirroring" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面ミラーリング"
+          }
+        }
+      }
+    },
     "Select “%@”, then click Allow" : {
       "localizations" : {
         "ja" : {
@@ -931,6 +1051,16 @@
         }
       }
     },
+    "Sound" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンド"
+          }
+        }
+      }
+    },
     "Space Between Icons" : {
       "localizations" : {
         "ja" : {
@@ -947,6 +1077,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "間隔"
+          }
+        }
+      }
+    },
+    "Stage Manager" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ステージマネージャ"
           }
         }
       }

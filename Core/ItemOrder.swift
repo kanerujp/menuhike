@@ -53,6 +53,7 @@ final class OrderController {
     }
 
     var hasAccess: Bool { store.read() != nil }
+    var knownPlaces: Set<String> { Set((store.read() ?? [:]).keys) }
 
     /// Places the mark and the icons of the apps in `hidden`, and puts back any other item moved earlier.
     /// `owners` names the programs that draw an app's icons, when that isn't the app itself.
@@ -61,6 +62,8 @@ final class OrderController {
         let mark = places.keys.first { $0.hasSuffix(Self.markSuffix) } ?? "status:MenuHike" + Self.markSuffix
         var items: [String] = []
         for app in hidden.sorted() {
+            // An icon of macOS has one fixed name.
+            if let icon = SystemIcon.allCases.first(where: { $0.id == app }) { items.append(icon.place); continue }
             let names = owners[app] ?? [app]
             let own = places.keys.filter { key in names.contains { key.hasPrefix("status:\($0)::") } }
             // An app never moved by hand may have no entry yet. Item-0 is the name macOS gives an unnamed first icon.
