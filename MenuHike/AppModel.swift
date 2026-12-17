@@ -47,6 +47,9 @@ final class AppModel {
             onChange()
         }
     }
+    /// Seconds until shown icons are hidden again, 0 for never.
+    private(set) var autoHide = 0
+    var draftAutoHide = 0
     /// macOS keeps this one. It can also be changed in System Settings, so it is read again whenever the window is used.
     private(set) var loginItem = SMAppService.Status.notRegistered
     private(set) var spacing = Spacing.standard
@@ -66,12 +69,14 @@ final class AppModel {
     @ObservationIgnored private let order: OrderController?
     @ObservationIgnored private let spacingStore: SpacingStore?
     @ObservationIgnored private let log = Logger(subsystem: "jp.kaneru.menuhike", category: "hide")
-    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt", lookKey = "look", spacersKey = "spacers"
+    private static let key = "hiddenApps", statsKey = "shownStats", gathersKey = "gathersHidden", externalKey = "showsExternalAddress", spacingKey = "spacingChangedAt", lookKey = "look", spacersKey = "spacers", autoHideKey = "autoHideSeconds"
     static let folder = URL.applicationSupportDirectory.appending(path: "MenuHike")
 
-    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress || draftSpacing != spacing || draftSpacers != spacers }
+    var hasChanges: Bool { draft != applied || draftStats != stats || draftGathers != gathers || draftExternalAddress != showsExternalAddress || draftSpacing != spacing || draftSpacers != spacers || draftAutoHide != autoHide }
 
     init() {
+        let seconds = UserDefaults.standard.integer(forKey: Self.autoHideKey)
+        autoHide = IdleCountdown.choices.contains(seconds) ? seconds : 0
         look = UserDefaults.standard.string(forKey: Self.lookKey).flatMap(Look.init) ?? .system
         let store = SystemSpacingStore()
         spacingStore = store
@@ -91,6 +96,7 @@ final class AppModel {
         draftExternalAddress = showsExternalAddress
         spacers = EmptyIcon.decode(UserDefaults.standard.array(forKey: Self.spacersKey) as? [[Int]] ?? [])
         draftSpacers = spacers
+        draftAutoHide = autoHide
     }
 
     /// For rendering the window without touching the Mac's settings.
@@ -229,11 +235,16 @@ final class AppModel {
         }
     }
 
-    func discardDraft() { draftSpacing = spacing; draftSpacers = spacers; draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
+    func discardDraft() { draftSpacing = spacing; draftSpacers = spacers; draftAutoHide = autoHide; draft = applied; draftStats = stats; draftGathers = gathers; draftExternalAddress = showsExternalAddress }
 
     func applyDraft() {
         problem = nil
         defer { applySpacing() }
+        if draftAutoHide != autoHide {
+            autoHide = draftAutoHide
+            UserDefaults.standard.set(autoHide, forKey: Self.autoHideKey)
+            onChange()
+        }
         if draftSpacers != spacers {
             for new in draftSpacers where !spacers.contains(where: { $0.id == new.id }) { order?.place(EmptyIconItems.name(new.id)) }
             spacers = draftSpacers

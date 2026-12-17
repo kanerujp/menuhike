@@ -17,6 +17,7 @@ Menu Hike is still in development (0.1). There is no download yet, so you need t
 ## What it does
 
 - **Hides icons:** Click the “m” to hide or show the icons of the apps you choose. A solid “m” means they are hidden, and an outlined “m” means they are showing.
+- **Hides them again:** If you like, the icons go back into hiding after 5 seconds to 1 minute.
 - **Keeps them together:** Hidden icons are gathered to the left of the “m”. Turn this off to go back to the original order.
 - **Changes the spacing:** Icons can sit closer together than the macOS standard.
 - **Adds gaps:** Put empty icons of any width between the others, to separate them into groups.
@@ -88,10 +89,6 @@ The app makes no other connections.
 | `prototype/` | Experiments made to find out how things work |
 
 Comments and commit messages are partly in Japanese.
-
-## Planned
-
-- Hiding icons again automatically after a set time
 
 ## License
 

@@ -92,6 +92,10 @@ struct SettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.readLoginItem() }
     }
 
+    private func delayTitle(_ seconds: Int) -> LocalizedStringKey {
+        switch seconds { case 0: "Never"; case 60: "After 1 minute"; default: "After \(seconds) seconds" }
+    }
+
     /// Where donations go. Until a page is chosen the button shows but can’t be pressed.
     private static let donationPage: URL? = nil
 
@@ -359,6 +363,20 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .toggleStyle(.switch)
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            Divider().padding(.horizontal, 20)
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Hide again automatically")
+                    Text("The time starts when the pointer leaves the menu bar. It waits while a menu is open.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Picker("", selection: $model.draftAutoHide) {
+                    ForEach(IdleCountdown.choices, id: \.self) { Text(delayTitle($0)) }
+                }
+                .labelsHidden().fixedSize().accessibilityLabel("Hide again automatically")
+            }
             .padding(.horizontal, 20).padding(.vertical, 12)
         }
     }

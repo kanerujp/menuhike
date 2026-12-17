@@ -81,6 +81,26 @@
         }
       }
     },
+    "After %lld seconds" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld秒後"
+          }
+        }
+      }
+    },
+    "After 1 minute" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1分後"
+          }
+        }
+      }
+    },
     "All open apps have the current spacing." : {
       "localizations" : {
         "ja" : {
@@ -351,6 +371,16 @@
         }
       }
     },
+    "Hide again automatically" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出したあと、自動で隠す"
+          }
+        }
+      }
+    },
     "Hiding" : {
       "localizations" : {
         "ja" : {
@@ -577,6 +607,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通信量"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しない"
           }
         }
       }
@@ -987,6 +1027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "間隔を変えられませんでした。"
+          }
+        }
+      }
+    },
+    "The time starts when the pointer leaves the menu bar. It waits while a menu is open." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポインタがメニューバーから離れると、時間を数え始めます。メニューを開いている間は待ちます。"
           }
         }
       }

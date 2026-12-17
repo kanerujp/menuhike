@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var mark: MarkItem?
     private let stats = StatItems()
     private let spacers = EmptyIconItems()
+    private let autoHide = AutoHide()
     private var window: NSWindow?
     private var terminate: DispatchSourceSignal?
 
@@ -22,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mark.onSettings = { [weak self] in self?.showSettings() }
         self.mark = mark
         stats.onSettings = { [weak self] in self?.showSettings() }
+        autoHide.onTimeUp = { [weak self] in self?.model.setHiding(true) }
         model.onChange = { [weak self] in self?.refresh() }
         model.start()
         refresh()
@@ -52,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         stats.show(model.stats)
         spacers.show(model.spacers)
         mark?.isShowing = !(model.isHiding || !model.hasAccess)
+        autoHide.update(isShowing: model.hasAccess && !model.isHiding && !model.applied.isEmpty, delay: model.autoHide)
     }
 
     private func showSettings() {
@@ -63,7 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             w.isReleasedWhenClosed = false
             w.delegate = self
             w.appearance = model.look.appearance
-            w.setContentSize(NSSize(width: 560, height: 560))
+            w.setContentSize(NSSize(width: 560, height: 620))
             w.center()
             window = w
         }
