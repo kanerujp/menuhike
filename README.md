@@ -2,93 +2,99 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="logo/menuhike-polygon-dark.svg"><img src="logo/menuhike-polygon.svg" width="400" alt="Menu Hike"></picture>
 </h1>
 
-Macのメニューバーを整理する小さなアプリです。アイコンの出し入れと、Macの使用状況の表示だけに絞っています。
+English | [日本語](README.ja.md)
 
-開発中です（0.1）。配布はまだしていません。
+A small app that tidies the Mac’s menu bar. It does two things: it hides and shows icons, and it shows how busy your Mac is.
+
+Menu Hike is still in development (0.1). There is no download yet, so you need to build it yourself.
 
 <p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-cpu-dark.png"><img src="docs/panel-cpu-light.png" width="260" align="top" alt="CPUのパネル"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-memory-dark.png"><img src="docs/panel-memory-light.png" width="260" align="top" alt="メモリのパネル"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-network-dark.png"><img src="docs/panel-network-light.png" width="260" align="top" alt="通信量のパネル"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/panel-cpu-dark.png"><img src="docs/en/panel-cpu-light.png" width="260" align="top" alt="CPU panel"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/panel-memory-dark.png"><img src="docs/en/panel-memory-light.png" width="260" align="top" alt="Memory panel"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/panel-network-dark.png"><img src="docs/en/panel-network-light.png" width="260" align="top" alt="Network panel"></picture>
 </p>
 
-## できること
+## What it does
 
-- **アイコンを隠す：** 選んだアプリのアイコンを、「m」のクリックで出し入れします。塗りの「m」は非表示中、線の「m」は表示中です。
-- **左にまとめる：** 隠すアイコンを「m」の左に集めます。オフにすると元の並びに戻ります。
-- **間隔を変える：** アイコンの間隔を、macOSの標準より狭くできます。
-- **使用状況を出す：** CPU、GPU、メモリ、通信量から選んで、メニューバーに表示します。
-- **詳しく見る：** 数字を押すと、直近5分のグラフ、上位のプロセス、メモリの内訳、内部IPと外部IPなどを表示します。
-- **一般の設定：** ログイン時に開くかどうかと、外観（システムに合わせる・ライト・ダーク）を選べます。
+- **Hides icons:** Click the “m” to hide or show the icons of the apps you choose. A solid “m” means they are hidden, and an outlined “m” means they are showing.
+- **Keeps them together:** Hidden icons are gathered to the left of the “m”. Turn this off to go back to the original order.
+- **Changes the spacing:** Icons can sit closer together than the macOS standard.
+- **Shows usage:** Choose from CPU, GPU, memory and network to show in the menu bar.
+- **Shows the details:** Click a number to see the last 5 minutes, the top processes, what is using memory, your local and external IP addresses, and more.
+- **General settings:** Choose whether to open Menu Hike at login, and whether it looks light, dark or the same as the system.
 
-日本語と英語に対応しています。
+Menu Hike is available in English and Japanese.
 
-## 動作環境
+## Requirements
 
-- macOS 27以降
-- ビルドにはXcode 27（27.3で確認）
+- macOS 27 or later
+- Xcode 27 to build (tested with 27.3)
 
-## ビルド
+## Build
 
 ```bash
 ./build.sh Release
 ```
 
-テスト、ビルド、翻訳もれの確認を続けて行います。できあがったアプリは `build/dd/Build/Products/Release/MenuHike.app` にあります。引数を省くとDebugでビルドします。
+This runs the tests, builds the app and checks for missing translations. The app is saved as `build/dd/Build/Products/Release/MenuHike.app`. Without an argument, the script makes a Debug build.
 
-## 最初の設定
+## First setup
 
-1. アプリを開くと、設定画面が出ます。
-2. 「ファイルを選ぶ…」を押し、`group.com.apple.controlcenter.plist` を選んで許可します。
-3. 隠したいアイコンを「ふだんは隠す」に移し、「反映」を押します。
+1. Open the app. The settings window appears.
+2. Click “Choose File…”, select `group.com.apple.controlcenter.plist` and allow access.
+3. Move the icons you want to hide to “Usually Hidden”, then click “Apply”.
 
-「隠すアイコンを「m」の左にまとめる」を初めてオンにするときは、`com.apple.MenuBar.plist` の許可も求めます。
+The first time you turn on **Keep hidden icons to the left of the “m”**, Menu Hike also asks for access to `com.apple.MenuBar.plist`.
 
-「m」が見当たらないときは、アプリをもう一度開くと設定画面が出ます。
+If you can’t find the “m”, open the app again to bring up the settings window.
 
-## 仕組みと安全のための決まり
+## How it works, and how it stays safe
 
-アイコンの出し入れは、「システム設定」の「メニューバー」にあるスイッチと同じ設定を書き換えて行います。公開されたAPIではないため、macOSのアップデートで動かなくなることがあります。
+To hide and show icons, Menu Hike changes the same setting as the switches in System Settings > Menu Bar. This is not a public API, so a macOS update may break it.
 
-- 変える前に、対象のアプリや元の位置を `~/Library/Application Support/MenuHike/` に記録します。
-- 最初に許可したとき、設定ファイルの控えを同じ場所の `Backups` に残します。
-- 終了すると、隠したアイコンは表示に戻ります。強制終了などで戻らなかった場合は、アプリを開き直して「m」を押すと戻ります。
-- システム設定で自分がオフにしたアプリには触りません。
-- 設定の形が想定と違うときは、何も書き換えません。
+- Before it changes anything, it records the apps and their original positions in `~/Library/Application Support/MenuHike/`.
+- When you first allow access, it saves a copy of the settings file in the `Backups` folder in the same place.
+- When you quit, hidden icons come back. If they don’t, for example after a force quit, open the app again and click the “m”.
+- It never touches apps that you turned off yourself in System Settings.
+- If the settings file doesn’t look as expected, it changes nothing.
 
-間隔は `NSStatusItemSpacing` というmacOSの設定を変えます。Menu Hikeを終了しても残るので、戻すときは「標準に戻す」を選んで「反映」を押します。
+The spacing is a macOS setting called `NSStatusItemSpacing`. It stays after you quit Menu Hike. To go back, click “Use Standard”, then “Apply”.
 
-- 新しい間隔になるのは、アプリを開き直したときです。選んだアプリは、「反映」のときに普通に終了して開き直します。強制終了はしません。
-- セキュリティソフトやVPNのアプリは開き直しません。
+- An app takes the new spacing when it starts. When you click “Apply”, the apps you selected quit normally and open again. Menu Hike never force quits them.
+- Security and VPN apps are not reopened.
 
-## 外部との通信
+## Network use
 
-外部IPを表示するときだけ、[country.is](https://country.is/) に問い合わせます。通信量のパネルを開いている間だけで、結果は5分間使い回します。Macやアプリの情報は送りません。設定の「使用状況」でオフにできます。
+Menu Hike contacts [country.is](https://country.is/) only to show your external IP address. This happens only while the network panel is open, and the answer is reused for 5 minutes. It sends nothing about your Mac or your apps. You can turn this off in the Usage settings.
 
-ほかに、アプリが外部と通信することはありません。
+The app makes no other connections.
 
-## 数字についての注意
+## About the numbers
 
-- CPUとGPUは使用率です。温度は表示しません。
-- 「上位のプロセス」には、WindowServerなど、macOSの一部の処理は入りません。
-- 受信には、アップデートなど、macOS自身の通信が入らないことがあります。
+- CPU and GPU show usage, not temperature.
+- Some macOS processes, such as WindowServer, aren’t included in “Top Processes”.
+- “Receiving” may not include macOS itself, such as its updates.
 
-## フォルダ
+## Folders
 
-| 場所 | 中身 |
+| Folder | Contents |
 |---|---|
-| `Core/` | 設定の読み書き、並べ替え、計測 |
-| `MenuHike/` | 画面、メニューバーの表示、翻訳 |
-| `MenuHikeTests/` | テスト |
-| `logo/` | ロゴ、アプリアイコン、「m」の元データ |
-| `docs/` | このページの画像 |
-| `prototype/` | 仕組みを確かめたときの試作 |
+| `Core/` | Reading and writing settings, ordering, measuring |
+| `MenuHike/` | Windows, menu bar items, translations |
+| `MenuHikeTests/` | Tests |
+| `logo/` | Source files for the logo, the app icon and the “m” |
+| `docs/` | Pictures for the README |
+| `prototype/` | Experiments made to find out how things work |
 
-## これから
+Comments and commit messages are partly in Japanese.
 
-- 幅を選べる空のアイコン（スペーサー）
-- 自動で隠すまでの時間
+## Planned
 
-## ライセンス
+- An empty icon with an adjustable width (spacer)
+- Hiding icons again automatically after a set time
 
-未定です。決まるまでは、すべての権利を作者が持ちます。
+## License
+
+The code is under the [MIT License](LICENSE).
+
+The name “Menu Hike”, the logo, the app icon and the character are not included. If you distribute a modified version, please use a different name and artwork. See [BRAND.md](BRAND.md) for details.
