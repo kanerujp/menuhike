@@ -1421,6 +1421,16 @@
         }
       }
     },
+    "Weather" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天気"
+          }
+        }
+      }
+    },
     "Width" : {
       "localizations" : {
         "ja" : {

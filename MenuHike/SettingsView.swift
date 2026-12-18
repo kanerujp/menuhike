@@ -493,7 +493,7 @@ enum SettingsPreview {
             ("about", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
             ("access", AppModel(sample: [], hidden: [], draft: [], hasAccess: false)),
             ("empty", AppModel(sample: rows, hidden: [], draft: [], hasAccess: true)),
-            ("all", AppModel(sample: SystemIcon.allCases.map { $0.row(isOff: $0 == .hearing) }, hidden: [], draft: [], hasAccess: true)),
+            ("all", AppModel(sample: SystemIcon.known.map { $0.row(isOff: $0 == .hearing) }, hidden: [], draft: [], hasAccess: true)),
             ("chosen", AppModel(sample: rows, hidden: [], draft: ["Google Drive", "Magnet", SystemIcon.bluetooth.id], hasAccess: true))]
         NSApplication.shared.setActivationPolicy(.prohibited)
         pressEmptyIconButtons()

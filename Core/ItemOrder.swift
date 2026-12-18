@@ -70,7 +70,7 @@ final class OrderController {
         var items: [String] = []
         for app in hidden.sorted() {
             // An icon of macOS has one fixed name.
-            if let icon = SystemIcon.allCases.first(where: { $0.id == app }) { items.append(icon.place); continue }
+            if let icon = SystemIcon(id: app) { items.append(icon.place); continue }
             let names = owners[app] ?? [app]
             let own = places.keys.filter { key in names.contains { key.hasPrefix("status:\($0)::") } }
             // An app never moved by hand may have no entry yet. Item-0 is the name macOS gives an unnamed first icon.

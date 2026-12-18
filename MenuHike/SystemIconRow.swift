@@ -19,6 +19,10 @@ extension SystemIcon {
         case .accessibilityShortcuts: String(localized: "Accessibility Shortcuts")
         case .musicRecognition: String(localized: "Music Recognition")
         case .inputMenu: String(localized: "Input Menu")
+        case .timeMachine: "Time Machine"
+        case .weather: String(localized: "Weather")
+        // Found only in the settings: "SomeModule" reads as "Some Module".
+        default: key.replacing(/([a-z])([A-Z])/) { "\($0.output.1) \($0.output.2)" }
         }
     }
 
@@ -42,6 +46,9 @@ extension SystemIcon {
         case .accessibilityShortcuts: ("accessibility", .systemBlue)
         case .musicRecognition: ("music.note", .systemBlue)
         case .inputMenu: ("keyboard", .systemGray)
+        case .timeMachine: ("clock.arrow.circlepath", .systemGreen)
+        case .weather: ("cloud.sun.fill", .systemCyan)
+        default: ("square.grid.2x2", .systemGray)
         }
     }
 
