@@ -38,6 +38,19 @@ enum AppRelaunch {
         return Date(timeIntervalSince1970: Double(info.pbi_start_tvsec) + Double(info.pbi_start_tvusec) / 1_000_000)
     }
 
+    /// The parts of macOS that draw its own icons (Wi-Fi, the clock, the input menu and others). They read the spacing
+    /// when they start, and macOS starts them again at once, so they can simply be asked to quit. Control Center keeps
+    /// the gaps between its own icons as they are; only the gaps next to other icons change.
+    static let partsOfMacOS = ["ControlCenter", "TextInputMenuAgent"]
+
+    static func restartPartsOfMacOS() {
+        // By name, for this user only. Neither shows up as an ordinary running app.
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+        task.arguments = partsOfMacOS
+        try? task.run()
+    }
+
     enum Outcome { case reopened, stillOpen, notReopened }
 
     /// Waits long enough for the user to answer a "Save changes?" question. The app is reopened whenever it does quit.

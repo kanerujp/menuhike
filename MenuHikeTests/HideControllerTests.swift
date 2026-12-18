@@ -117,7 +117,25 @@ final class HideControllerTests: XCTestCase {
         try c.apply(hiding: [])
         XCTAssertEqual(s.state, ["a": false, "off": false])
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.appendingPathExtension("damaged").path))
-        XCTAssertFalse(HideController(store: s, journalURL: url).lostRecord, "told once")
+        XCTAssertTrue(HideController(store: s, journalURL: url).lostRecord, "until the user has been told")
+        HideController(store: s, journalURL: url).forgetLoss()
+        XCTAssertFalse(HideController(store: s, journalURL: url).lostRecord)
+    }
+
+    func testEndingBetweenTheTwoCopiesLeavesThemInStep() throws {
+        let s = FakeStore([("a", true)])
+        try HideController(store: s, journalURL: url).apply(hiding: ["a"])
+        // Showing it got as far as the spare copy: the switch is back on, the main copy still says it is ours.
+        try HideController(store: s, journalURL: url).apply(hiding: [])
+        try Data(#"["a"]"#.utf8).write(to: url)
+        var c = HideController(store: s, journalURL: url)
+        XCTAssertTrue(c.journal.isEmpty, "the spare copy is the newer one")
+        try c.apply(hiding: ["a"])
+        try damage(url)
+        c = HideController(store: s, journalURL: url)
+        XCTAssertFalse(c.lostRecord)
+        try c.apply(hiding: [])
+        XCTAssertEqual(s.state, ["a": true])
     }
 
     func testNoRecordAtAllIsNotALoss() {

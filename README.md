@@ -68,11 +68,13 @@ To hide and show icons, Menu Hike changes the same setting as the switches in Sy
 - If you drag a gathered icon to the right of the “m” yourself, it returns to the left at the next “Apply” or launch. Menu Hike remembers where you put it, and moves it there when you stop gathering the icons or move it to “Always Shown”.
 - It reads the settings again just before writing. Still, a change made by System Settings or another app at that very moment can be overwritten.
 - If the settings file doesn’t look as expected, it changes nothing.
+- An icon that stays when its switch in System Settings is off can’t be hidden. ChatGPT’s logo icon is one: turn it off in the app’s own settings.
 
 The spacing is a macOS setting called `NSStatusItemSpacing`. It stays after you quit Menu Hike. To go back, click “Use Standard”, then “Apply”.
 
 - An app takes the new spacing when it starts. When you click “Apply”, the apps you selected quit normally and open again. Menu Hike never force quits them.
 - Security and VPN apps are not reopened.
+- The icons of macOS, such as Wi-Fi and the clock, change when “Apply” reopens the parts of macOS that draw them (Control Center and the input menu). No restart is needed. The gaps between two icons of Control Center, such as Wi-Fi and the clock, stay as they are (checked on macOS 27.3).
 
 ## Undoing everything
 
@@ -94,6 +96,7 @@ The order and the spacing stay changed after you quit. Put them back first:
 
 ```bash
 defaults -currentHost delete -g NSStatusItemSpacing
+killall ControlCenter TextInputMenuAgent
 ```
 
 ## Network use

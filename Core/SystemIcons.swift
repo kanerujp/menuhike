@@ -73,14 +73,14 @@ final class SystemIconController {
     private let file: RecordFile<[String: Int]>
     /// The earlier value of every icon Menu Hike has changed.
     private(set) var journal: [String: Int]
-    let lostRecord: Bool
+    var lostRecord: Bool { file.isLost }
+    func forgetLoss() { file.forgetLoss() }
 
     init(store: SystemIconStore, journalURL: URL) {
         self.store = store
         file = RecordFile(url: journalURL)
         let saved = file.read()
         journal = saved.value ?? [:]
-        lostRecord = saved.isLost
     }
 
     /// The icons to choose from, and whether the user has each one switched off.

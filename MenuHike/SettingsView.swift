@@ -236,6 +236,10 @@ struct SettingsView: View {
     @ViewBuilder private var reopening: some View {
         let changing = model.draftSpacing != model.spacing
         let shown = model.spacingRows.filter { changing || $0.isBehind || model.reopening.contains($0.id) }
+        if changing {
+            Text("The icons of macOS, such as Wi-Fi and the clock, change with Apply and disappear for a moment. The gaps between them stay as they are.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+        }
         Text(changing ? "Reopen with Apply" : "Not Changed Yet").font(.headline).padding(.top, 6)
         if shown.isEmpty {
             Text("All open apps have the current spacing.").foregroundStyle(.secondary)

@@ -123,6 +123,30 @@ final class OrderControllerTests: XCTestCase {
         XCTAssertEqual(s.places![mark], 200)
     }
 
+    func testMovingTheMarkIsNotAMoveOfAnIcon() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive"])
+        c.iconsShown()
+        s.places![mark] = s.places![drive]! + 10
+        try c.noteMoves()
+        try c.restore()
+        XCTAssertEqual(s.places![drive], 100)
+    }
+
+    func testAMoveThatCantBeSavedIsNotForgotten() throws {
+        let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
+        try c.arrange(hidden: ["drive"])
+        c.iconsShown()
+        s.places![drive] = 40
+        let folder = url.deletingLastPathComponent().path
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder)
+        XCTAssertThrowsError(try c.noteMoves())
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder)
+        try c.noteMoves()
+        try c.restore()
+        XCTAssertEqual(s.places![drive], 40)
+    }
+
     func testNothingCountsAsAMoveWhileHidden() throws {
         let s = FakeOrder(start), c = OrderController(store: s, journalURL: url)
         try c.arrange(hidden: ["drive"])
@@ -146,6 +170,8 @@ final class OrderControllerTests: XCTestCase {
         try Data("{".utf8).write(to: url)
         try Data("{".utf8).write(to: url.deletingPathExtension().appendingPathExtension("copy.json"))
         XCTAssertTrue(OrderController(store: s, journalURL: url).lostRecord)
+        OrderController(store: s, journalURL: url).forgetLoss()
+        XCTAssertFalse(OrderController(store: s, journalURL: url).lostRecord)
     }
 
     func testARecordFromAnEarlierVersionStillWorks() throws {

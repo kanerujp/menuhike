@@ -15,7 +15,8 @@ final class HideController {
     /// Apps whose switch Menu Hike turned off.
     private(set) var journal: Set<String>
     /// A record existed but couldn't be used, so some switches may have to be put back by hand.
-    let lostRecord: Bool
+    var lostRecord: Bool { journalFile.isLost || lentFile.isLost }
+    func forgetLoss() { journalFile.forgetLoss(); lentFile.forgetLoss() }
     /// Apps the user had switched off that Menu Hike is showing for now. These go back to off.
     private(set) var lent: Set<String>
     var hasChangedSomething: Bool { !journal.isEmpty || !lent.isEmpty }
@@ -27,7 +28,6 @@ final class HideController {
         let hidden = journalFile.read(), shown = lentFile.read()
         journal = Set(hidden.value ?? [])
         lent = Set(shown.value ?? [])
-        lostRecord = hidden.isLost || shown.isLost
     }
 
     func apps() throws -> [MenuBarApp] {

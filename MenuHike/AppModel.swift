@@ -118,13 +118,13 @@ final class AppModel {
 
     func start() {
         reload()
-        guard hasAccess else { return }
         if lostRecord {
             // Show what is still known to be hidden, and change nothing else until the user has seen the message.
-            setHiding(false)
+            if hasAccess { setHiding(false) }
             problem = Self.recordProblem
             return
         }
+        guard hasAccess else { return }
         let gathered = !gathers || arrange(true)
         if setHiding(true) == .done, !gathered { problem = Self.orderProblem }
     }
@@ -170,7 +170,8 @@ final class AppModel {
     /// Shows every icon Menu Hike has hidden. For quitting, so it tries a few times and needs no window.
     func restore() -> Bool {
         guard let controller else { return true }
-        noteMoves()
+        // Quitting puts the icons back even if a move couldn't be noted.
+        _ = noteMoves()
         /// Each part is tried even if the other fails.
         func done(_ part: () throws -> Void) -> Bool {
             for attempt in 0..<3 {
@@ -191,7 +192,12 @@ final class AppModel {
     @discardableResult
     func setHiding(_ hide: Bool) -> Outcome {
         guard let controller else { return .failed }
-        noteMoves()
+        guard noteMoves() else {
+            // Hiding now would put a dragged icon back among the hidden ones and lose where the user put it.
+            report(HideError.journalNotSaved)
+            onChange()
+            return .failed
+        }
         var outcome = Outcome.done
         do {
             try controller.apply(hiding: hide ? applied : [], lending: hide ? [] : lendable)
@@ -212,8 +218,18 @@ final class AppModel {
 
     var lostRecord: Bool { controller?.lostRecord == true || system?.lostRecord == true || order?.lostRecord == true }
 
-    private func noteMoves() {
-        do { try order?.noteMoves() } catch { log.error("moves: \(String(describing: error))") }
+    /// Call once the user has seen `recordProblem`. Until then it is shown at every launch.
+    func forgetLostRecord() {
+        controller?.forgetLoss()
+        system?.forgetLoss()
+        order?.forgetLoss()
+    }
+
+    private func noteMoves() -> Bool {
+        do { try order?.noteMoves(); return true } catch {
+            log.error("moves: \(String(describing: error))")
+            return false
+        }
     }
 
     /// Finds the open apps with icons, and which of them still have an older spacing.
@@ -252,6 +268,7 @@ final class AppModel {
         UserDefaults.standard.set(Date.now, forKey: Self.spacingKey)
         log.notice("spacing=\(self.spacing)")
         onChange()
+        AppRelaunch.restartPartsOfMacOS()
         let chosen = spacingRows.filter { reopens.contains($0.id) && $0.kind != .protected }.map(\.id)
         // An app with windows is chosen anew every time.
         reopens.subtract(spacingRows.filter { $0.kind == .hasWindows }.map(\.id))
@@ -339,10 +356,10 @@ final class AppModel {
 
     private static let orderProblem = String(localized: "The icons couldn’t be rearranged. You can move them yourself by holding ⌘ and dragging.")
 
-    private static let recordProblem = String(localized: "The record of what Menu Hike changed is damaged, so some icons may not come back by themselves. Turn them on in System Settings › Menu Bar, and move them by holding ⌘ and dragging.")
+    static let recordProblem = String(localized: "The record of what Menu Hike changed is damaged, so some icons may not come back by themselves. Turn them on in System Settings › Menu Bar, and move them by holding ⌘ and dragging.")
 
     private func arrange(_ on: Bool) -> Bool {
-        noteMoves()
+        guard noteMoves() else { return false }
         do {
             let owners = Dictionary((try? controller?.apps())?.map { ($0.id, $0.owners) } ?? []) { first, _ in first }
             if on { try order?.arrange(hidden: applied, owners: owners) } else { try order?.restore() }

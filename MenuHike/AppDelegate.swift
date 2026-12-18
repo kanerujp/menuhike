@@ -29,14 +29,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mark.onSettings = { [weak self] in self?.showSettings() }
         self.mark = mark
         stats.onSettings = { [weak self] in self?.showSettings() }
-        autoHide.onTimeUp = { [weak self] in self?.model.setHiding(true) }
+        autoHide.onTimeUp = { [weak self] in
+            // Nobody may be looking, so a failure opens the window that explains it, as a click on the mark does.
+            if self?.model.setHiding(true) != .done { self?.showSettings() }
+        }
         model.onChange = { [weak self] in self?.refresh() }
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(otherCopyOpened), name: Self.showSettings, object: nil)
         model.start()
-        if !CrashWatch.isRunning, model.problem == nil {
-            model.problem = String(localized: "If Menu Hike is force quit now, hidden icons won’t come back by themselves. Quit it and open it again to fix this.")
-        }
         refresh()
+        // Told in their own alerts, so another message in the window can't hide them.
+        if model.lostRecord {
+            Self.tell(String(localized: "Some icons may not come back by themselves"), AppModel.recordProblem)
+            model.forgetLostRecord()
+        }
+        if !CrashWatch.isRunning {
+            Self.tell(String(localized: "Hidden icons aren’t safe from a force quit"), String(localized: "If Menu Hike is force quit now, hidden icons won’t come back by themselves. Quit it and open it again to fix this."))
+        }
         if !model.hasAccess || model.applied.isEmpty || model.problem != nil { showSettings() }
     }
 
@@ -57,9 +65,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     static func tellStillHidden() {
+        tell(String(localized: "Some icons are still hidden"), String(localized: "Open Menu Hike again, or turn them on in System Settings › Menu Bar."))
+    }
+
+    static func tell(_ message: String, _ details: String) {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Some icons are still hidden")
-        alert.informativeText = String(localized: "Open Menu Hike again, or turn them on in System Settings › Menu Bar.")
+        alert.messageText = message
+        alert.informativeText = details
         NSApp.activate()
         alert.runModal()
     }

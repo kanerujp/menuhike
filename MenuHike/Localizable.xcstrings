@@ -431,6 +431,16 @@
         }
       }
     },
+    "Hidden icons aren’t safe from a force quit" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強制終了すると、隠したアイコンが戻りません"
+          }
+        }
+      }
+    },
     "Hide again automatically" : {
       "localizations" : {
         "ja" : {
@@ -1081,6 +1091,16 @@
         }
       }
     },
+    "Some icons may not come back by themselves" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動では戻せないアイコンがあるかもしれません"
+          }
+        }
+      }
+    },
     "Some macOS processes, such as WindowServer, aren’t included in the list of top processes." : {
       "localizations" : {
         "ja" : {
@@ -1227,6 +1247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切り替えられませんでした。少し待って、もう一度試してください。"
+          }
+        }
+      }
+    },
+    "The icons of macOS, such as Wi-Fi and the clock, change with Apply and disappear for a moment. The gaps between them stay as they are." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fiや時計など、macOSのアイコンも「反映」で変わり、一瞬消えて戻ります。macOSのアイコン同士の間は変わりません。"
           }
         }
       }

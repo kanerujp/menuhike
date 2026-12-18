@@ -40,14 +40,15 @@ final class OrderController {
     static let markSuffix = "::MenuHikeMark"
     private static let gap = 20.0
 
-    private struct Origin: Codable {
+    private struct Origin: Codable, Equatable {
         var place: Double?
     }
     private let store: ItemOrderStore
     private let file: RecordFile<[String: Origin]>
-    let lostRecord: Bool
-    /// The moved items that were left of the mark when the hidden icons were last shown.
-    private var leftWhenShown: Set<String> = []
+    var lostRecord: Bool { file.isLost }
+    func forgetLoss() { file.forgetLoss() }
+    /// Where everything was when the hidden icons were last shown. nil while they are hidden.
+    private var whenShown: [String: Double]?
     private var journal: [String: Origin]
     var movedItems: Set<String> { Set(journal.keys) }
 
@@ -56,7 +57,6 @@ final class OrderController {
         file = RecordFile(url: journalURL)
         let saved = file.read()
         journal = saved.value ?? [:]
-        lostRecord = saved.isLost
     }
 
     var hasAccess: Bool { store.read() != nil }
@@ -111,23 +111,34 @@ final class OrderController {
     }
 
     /// Call when the hidden icons have just been shown. Only from now until they are hidden can the user drag them.
-    func iconsShown() { leftWhenShown = itemsLeftOfMark() ?? [] }
+    func iconsShown() { whenShown = store.read() }
 
     /// Call before they are hidden or rearranged. An icon dragged to the right of the mark meanwhile goes back there from
     /// now on. Comparing with the moment they were shown matters: macOS measures visible icons again but not hidden ones,
     /// so the numbers of hidden icons can fall behind the mark without anyone moving anything.
+    /// If the record can't be saved, nothing is forgotten, so the next call tries again.
     func noteMoves() throws {
-        let before = leftWhenShown
-        leftWhenShown = []
-        guard !before.isEmpty, let places = store.read(), let left = itemsLeftOfMark() else { return }
-        let moved = before.subtracting(left).filter { places[$0] != nil && journal[$0] != nil }
-        guard !moved.isEmpty else { return }
-        try save(journal.merging(moved.map { ($0, Origin(place: places[$0])) }) { _, new in new })
+        guard let before = whenShown else { return }
+        guard let now = store.read() else { return }
+        let moved = Self.movedAcrossMark(before: before, now: now).filter { journal[$0] != nil }
+        if !moved.isEmpty { try save(journal.merging(moved.map { ($0, Origin(place: now[$0])) }) { _, new in new }) }
+        whenShown = nil
     }
 
-    private func itemsLeftOfMark() -> Set<String>? {
-        guard let places = store.read(), let mark = places.first(where: { $0.key.hasSuffix(Self.markSuffix) }) else { return nil }
-        return Set(journal.keys.filter { (places[$0] ?? 0) > mark.value })
+    /// The items that went from the left of the mark to its right, because they were dragged and not the mark.
+    static func movedAcrossMark(before: [String: Double], now: [String: Double]) -> Set<String> {
+        guard let mark = now.keys.first(where: { $0.hasSuffix(markSuffix) }),
+              let markThen = before[mark], let markNow = now[mark] else { return [] }
+        let others = Set(before.keys).intersection(now.keys).subtracting([mark])
+        return Set(others.filter { item in
+            guard let then = before[item], let place = now[item], then > markThen, place < markNow else { return false }
+            // It changed places with something other than the mark, so it was dragged.
+            let passedAnother = others.contains { other in
+                other != item && (then > before[other]!) != (place > now[other]!)
+            }
+            // It only changed places with the mark: whichever moved further was dragged.
+            return passedAnother || abs(place - then) > abs(markNow - markThen)
+        })
     }
 
     private func apply(_ changes: [String: Double?], then next: [String: Origin]) throws {
