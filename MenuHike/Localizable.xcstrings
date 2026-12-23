@@ -191,6 +191,16 @@
         }
       }
     },
+    "Average of the CPU cores, in °C" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPUコアの平均温度（℃）"
+          }
+        }
+      }
+    },
     "Battery" : {
       "localizations" : {
         "ja" : {
@@ -277,6 +287,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "コピー"
+          }
+        }
+      }
+    },
+    "CPU Temperature" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU温度"
+          }
+        }
+      }
+    },
+    "CPU temperature %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU温度 %@"
+          }
+        }
+      }
+    },
+    "CPU temperature may differ from other apps by a few degrees, because each works it out in its own way." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU温度は、計算のしかたの違いで、ほかのアプリと数℃ずれることがあります。"
           }
         }
       }
@@ -811,6 +851,16 @@
         }
       }
     },
+    "Not tried on this Mac’s chip yet. The value may be wrong." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacのチップでは未確認です。値が正しくないことがあります。"
+          }
+        }
+      }
+    },
     "Nothing was changed, because Menu Hike couldn’t save its record." : {
       "localizations" : {
         "ja" : {
@@ -1317,6 +1367,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOSの設定を変えます。Menu Hikeを終了しても残ります。"
+          }
+        }
+      }
+    },
+    "This Mac doesn’t give a value." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacでは値を読めません。"
           }
         }
       }

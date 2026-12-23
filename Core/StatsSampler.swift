@@ -1,11 +1,13 @@
 import Foundation
 
 enum StatKind: String, CaseIterable, Codable {
-    case network, cpu, gpu, memory
+    case network, cpu, gpu, memory, temperature
 }
 
 struct StatsReading: Equatable {
     var cpu: Double?, gpu: Double?, memory: Double?
+    /// In °C.
+    var temperature: Double?
     /// Bytes per second.
     var received: Double?, sent: Double?
 }
@@ -61,6 +63,7 @@ struct StatsPoint: Equatable, Identifiable {
         }
         if kinds.contains(.gpu) { r.gpu = SystemStats.gpuUsage() }
         if kinds.contains(.memory) { r.memory = SystemStats.memoryUsage() }
+        if kinds.contains(.temperature) { r.temperature = CPUTemperature.shared?.read() }
         if kinds.contains(.network), let now = SystemStats.interfaceTraffic() { sampleNetwork(now, into: &r) }
         let now = Date.now
         // The clock can also be set back.
@@ -94,6 +97,8 @@ struct StatsPoint: Equatable, Identifiable {
 
 nonisolated enum StatText {
     static func percent(_ value: Double?) -> String { value.flatMap { $0.isFinite ? "\(Int(($0 * 100).rounded()))%" : nil } ?? "–" }
+
+    static func degrees(_ value: Double?) -> String { value.flatMap { $0.isFinite ? "\(Int($0.rounded()))°" : nil } ?? "–" }
 
     /// Memory sizes, in the units macOS uses for memory (1 GB = 1024 MB).
     static func bytes(_ bytes: Double) -> String {

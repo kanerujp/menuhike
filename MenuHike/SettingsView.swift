@@ -313,6 +313,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Some macOS processes, such as WindowServer, aren’t included in the list of top processes.")
                     Text("Receiving may not include macOS itself, such as its updates.")
+                    Text("CPU temperature may differ from other apps by a few degrees, because each works it out in its own way.")
                 }
                 .font(.caption).foregroundStyle(.secondary).padding(.top, 6)
             }
@@ -325,17 +326,23 @@ struct SettingsView: View {
             if on { model.draftStats.insert(kind) } else { model.draftStats.remove(kind) }
         }) {
             HStack(spacing: 14) {
-                Image(nsImage: StatDrawing.image(kind, StatsReading(cpu: 0.29, gpu: 0.08, memory: 0.63, received: 1_200_000, sent: 12_000)))
+                Image(nsImage: StatDrawing.image(kind, StatsReading(cpu: 0.29, gpu: 0.08, memory: 0.63, temperature: 45, received: 1_200_000, sent: 12_000)))
                     .frame(width: 70)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind.title)
                     Text(kind.explanation).font(.caption).foregroundStyle(.secondary)
+                    if !kind.isAvailable {
+                        Text("This Mac doesn’t give a value.").font(.caption).foregroundStyle(.secondary)
+                    } else if kind == .temperature, !TestedChip.isTested {
+                        Text("Not tried on this Mac’s chip yet. The value may be wrong.").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 Spacer()
             }
         }
         .toggleStyle(.switch)
         .padding(.horizontal, 14).padding(.vertical, 10)
+        .disabled(!kind.isAvailable)
     }
 
     private var zones: some View {
@@ -485,7 +492,7 @@ enum SettingsPreview {
             SpacingRow(id: r.id, name: r.name, icon: r.icon, kind: n == 0 ? .hasWindows : n == 3 ? .protected : .menuBarOnly, isBehind: n != 1)
         }
         let states: [(String, AppModel)] = [
-            ("usage", AppModel(sample: rows, hidden: [], draft: [], stats: [.cpu, .memory, .network], hasAccess: true)),
+            ("usage", AppModel(sample: rows, hidden: [], draft: [], stats: [.cpu, .memory, .temperature, .network], hasAccess: true)),
             ("spacing", AppModel(sample: rows, hidden: [], draft: [], spacing: (16, 10, spacingRows), hasAccess: true)),
             ("spacing-behind", AppModel(sample: rows, hidden: [], draft: [], spacing: (10, 10, spacingRows), hasAccess: true)),
             ("spacing-empty", AppModel(sample: rows, hidden: [], draft: [], spacing: (10, 10, []), spacers: [EmptyIcon(id: 1, width: 12), EmptyIcon(id: 2, width: 40)], hasAccess: true)),
@@ -554,16 +561,16 @@ enum SettingsPreview {
 
     /// The numbers at 2x on a dark and a light bar, enlarged four times.
     private static func renderBar(to file: URL) {
-        let samples = [StatsReading(cpu: 0.29, gpu: 0.08, memory: 0.63, received: 1_200_000, sent: 12_000),
-                       StatsReading(cpu: 1, gpu: 0, memory: 0.7, received: 0, sent: 123_000_000)]
-        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1600, pixelsHigh: 400, bitsPerSample: 8, samplesPerPixel: 4,
+        let samples = [StatsReading(cpu: 0.29, gpu: 0.08, memory: 0.63, temperature: 45, received: 1_200_000, sent: 12_000),
+                       StatsReading(cpu: 1, gpu: 0, memory: 0.7, temperature: 104, received: 0, sent: 123_000_000)]
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1920, pixelsHigh: 400, bitsPerSample: 8, samplesPerPixel: 4,
                                          hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
-        rep.size = NSSize(width: 200, height: 50)
+        rep.size = NSSize(width: 240, height: 50)
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
         for (row, sample) in samples.enumerated() {
             let y = CGFloat(row) * 25
             (row == 0 ? NSColor(red: 0.16, green: 0.35, blue: 0.82, alpha: 1) : NSColor(white: 0.93, alpha: 1)).setFill()
-            NSRect(x: 0, y: y, width: 200, height: 25).fill()
+            NSRect(x: 0, y: y, width: 240, height: 25).fill()
             var x: CGFloat = 10
             for kind in StatKind.ordered {
                 let image = StatDrawing.image(kind, sample)

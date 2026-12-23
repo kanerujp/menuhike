@@ -16,6 +16,17 @@ final class StatsTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(SystemStats.interfaceTraffic()).sent, 0)
     }
 
+    /// Not every Mac gives a value, but one that does has to be believable.
+    @MainActor func testTemperature() throws {
+        XCTAssertNil(CPUTemperature.average([0, -1.4, .nan, 400]))
+        XCTAssertEqual(CPUTemperature.average([0, 42, 38, 400]), 40)
+        XCTAssertTrue(CPUTemperature.isCore(CPUTemperature.code("Tp0Y")))
+        XCTAssertFalse(CPUTemperature.isCore(CPUTemperature.code("Tg0D")))
+        let sensors = try XCTUnwrap(CPUTemperature.shared, "no temperature on this Mac")
+        XCTAssert((15...115).contains(try XCTUnwrap(sensors.read())))
+        XCTAssertNotNil(TestedChip.current)
+    }
+
     func testDeadReceiveCounter() {
         XCTAssertTrue(SystemStats.receiveCounterLooksDead(.init(received: 521, sent: 116_000_000)))
         XCTAssertFalse(SystemStats.receiveCounterLooksDead(.init(received: 0, sent: 5000)), "just started up")
@@ -40,6 +51,7 @@ final class StatsTests: XCTestCase {
     func testText() {
         XCTAssertEqual(StatText.percent(0.294), "29%")
         XCTAssertEqual(StatText.percent(nil), "–")
+        XCTAssertEqual([44.6, 104, nil, .nan].map(StatText.degrees), ["45°", "104°", "–", "–"])
         XCTAssertEqual(StatText.rate(400), "0 KB/s")
         XCTAssertEqual([0, 640e6, 1_073_741_824, 8.3e9].map(StatText.bytes), ["0 MB", "610 MB", "1.0 GB", "7.7 GB"])
         XCTAssertEqual(StatText.rate(999_600), "1.0 MB/s")

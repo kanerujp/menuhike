@@ -27,7 +27,7 @@ On a MacBook with a notch, the menu bar fills up quickly. Some apps that tidy it
 - **Keeps them together:** Hidden icons are gathered to the left of the “m”. Turn this off to go back to the original order.
 - **Changes the spacing:** Icons can sit closer together than the macOS standard.
 - **Adds gaps:** Put empty icons of any width between the others, to separate them into groups.
-- **Shows usage:** Choose from CPU, GPU, memory and network to show in the menu bar.
+- **Shows usage:** Choose from CPU, GPU, memory, CPU temperature and network to show in the menu bar.
 - **Shows the details:** Click a number to see the last 5 minutes, the top processes, what is using memory, your local and external IP addresses, and more.
 - **General settings:** Choose whether to open Menu Hike at login, and whether it looks light, dark or the same as the system.
 
@@ -107,7 +107,8 @@ The app makes no other connections.
 
 ## About the numbers
 
-- CPU and GPU show usage, not temperature.
+- CPU and GPU show usage.
+- CPU temperature is the average of the CPU cores, in °C. It comes from sensors Apple doesn’t document, so take it as a guide. It may differ from other apps by a few degrees. It was tried on a MacBook Air with M3. On other chips the value may be wrong or missing.
 - Some macOS processes, such as WindowServer, aren’t included in “Top Processes”.
 - “Receiving” may not include macOS itself, such as its updates.
 

@@ -2,18 +2,21 @@ import AppKit
 
 extension StatKind {
     /// In the order they appear in the settings window.
-    static let ordered: [StatKind] = [.cpu, .gpu, .memory, .network]
+    static let ordered: [StatKind] = [.cpu, .gpu, .memory, .temperature, .network]
     var label: String {
-        switch self { case .cpu: "CPU"; case .gpu: "GPU"; case .memory: "MEM"; case .network: "NET" }
+        switch self { case .cpu: "CPU"; case .gpu: "GPU"; case .memory: "MEM"; case .temperature: "TMP"; case .network: "NET" }
     }
     var title: String {
-        switch self { case .cpu: "CPU"; case .gpu: "GPU"; case .memory: String(localized: "Memory"); case .network: String(localized: "Network") }
+        switch self { case .cpu: "CPU"; case .gpu: "GPU"; case .memory: String(localized: "Memory"); case .temperature: String(localized: "CPU Temperature"); case .network: String(localized: "Network") }
     }
+    /// Not every Mac gives a temperature.
+    var isAvailable: Bool { self != .temperature || CPUTemperature.shared != nil }
     var explanation: String {
         switch self {
         case .cpu: String(localized: "How busy the Mac’s CPU is")
         case .gpu: String(localized: "How busy the GPU is")
         case .memory: String(localized: "Share of memory in use")
+        case .temperature: String(localized: "Average of the CPU cores, in °C")
         case .network: String(localized: "Sending speed above, receiving speed below")
         }
     }
@@ -25,9 +28,10 @@ enum StatDrawing {
 
     static func image(_ kind: StatKind, _ r: StatsReading) -> NSImage {
         switch kind {
-        case .cpu: percent(kind.label, r.cpu)
-        case .gpu: percent(kind.label, r.gpu)
-        case .memory: percent(kind.label, r.memory)
+        case .cpu: number(kind.label, StatText.percent(r.cpu), room: "88%")
+        case .gpu: number(kind.label, StatText.percent(r.gpu), room: "88%")
+        case .memory: number(kind.label, StatText.percent(r.memory), room: "88%")
+        case .temperature: number(kind.label, StatText.degrees(r.temperature), room: "88°")
         case .network: network(r)
         }
     }
@@ -36,19 +40,19 @@ enum StatDrawing {
         NSAttributedString(string: s, attributes: [.font: font, .foregroundColor: NSColor.black])
     }
 
-    /// Small label over the number. The width holds two digits and grows only for 100%, so neighbours stay put.
-    private static func percent(_ label: String, _ value: Double?) -> NSImage {
+    /// Small label over the number. The width holds two digits and grows only for three, so neighbours stay put.
+    private static func number(_ label: String, _ value: String, room: String) -> NSImage {
         let big = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
         let top = text(label, .systemFont(ofSize: 8.5, weight: .medium))
         // The % is a unit, so it is as small as the KB/s beside it.
-        func number(_ s: String) -> NSAttributedString {
+        func line(_ s: String) -> NSAttributedString {
             guard s.hasSuffix("%") else { return text(s, big) }
-            let line = NSMutableAttributedString(attributedString: text(String(s.dropLast()), big))
-            line.append(text("%", .systemFont(ofSize: 9, weight: .medium)))
-            return line
+            let all = NSMutableAttributedString(attributedString: text(String(s.dropLast()), big))
+            all.append(text("%", .systemFont(ofSize: 9, weight: .medium)))
+            return all
         }
-        let bottom = number(StatText.percent(value))
-        let width = ceil(max(top.size().width, bottom.size().width, number("88%").size().width))
+        let bottom = line(value)
+        let width = ceil(max(top.size().width, bottom.size().width, line(room).size().width))
         return draw(width) {
             top.draw(at: NSPoint(x: 0, y: 12))
             bottom.draw(at: NSPoint(x: 0, y: -1))
@@ -101,8 +105,9 @@ final class StatItems: NSObject {
         sampler.onReading = { [weak self] in self?.update($0) }
     }
 
-    func show(_ kinds: Set<StatKind>) {
-        // New items appear at the left, so make them in reverse to read CPU, GPU, MEM, NET.
+    func show(_ chosen: Set<StatKind>) {
+        let kinds = chosen.filter(\.isAvailable)
+        // New items appear at the left, so make them in reverse to read CPU, GPU, MEM, TMP, NET.
         for kind in StatKind.ordered.reversed() {
             if kinds.contains(kind), items[kind] == nil {
                 let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -130,6 +135,7 @@ final class StatItems: NSObject {
             case .cpu: "CPU \(StatText.percent(r.cpu))"
             case .gpu: "GPU \(StatText.percent(r.gpu))"
             case .memory: String(localized: "Memory \(StatText.percent(r.memory))")
+            case .temperature: String(localized: "CPU temperature \(StatText.degrees(r.temperature))")
             case .network: String(localized: "Sending \(StatText.rate(r.sent)), receiving \(StatText.rate(r.received))")
             }
             guard spoken[kind] != text else { continue }

@@ -207,16 +207,16 @@ struct StatPanelView: View {
         VStack(alignment: .leading, spacing: 0) {
             heading
             switch model.kind {
-            case .cpu, .gpu: HistoryChart(kind: model.kind, points: model.history).padding(.top, 12)
+            case .cpu, .gpu, .temperature: HistoryChart(kind: model.kind, points: model.history).padding(.top, 12)
             case .memory: parts.padding(.top, 14)
             case .network: HistoryChart(kind: .network, points: model.history).padding(.top, 19)
             }
             switch model.kind {
             case .cpu, .memory: divider(above: model.kind == .cpu ? 10 : 15); apps
             case .network: divider(above: 10); addresses
-            case .gpu: EmptyView()
+            case .gpu, .temperature: EmptyView()
             }
-            divider(above: model.kind == .gpu ? 10 : 15)
+            divider(above: model.kind == .gpu || model.kind == .temperature ? 10 : 15)
             footer
         }
         .font(.system(size: 12)).foregroundStyle(PanelStyle.ink)
@@ -234,9 +234,10 @@ struct StatPanelView: View {
             Text(model.kind.title).font(.system(size: 23))
             Spacer()
             switch model.kind {
-            case .cpu: total(model.now.cpu)
-            case .gpu: total(model.now.gpu)
-            case .memory: total(model.now.memory)
+            case .cpu: total(StatText.percent(model.now.cpu))
+            case .gpu: total(StatText.percent(model.now.gpu))
+            case .memory: total(StatText.percent(model.now.memory))
+            case .temperature: total(StatText.degrees(model.now.temperature))
             case .network:
                 Grid(alignment: .trailing, horizontalSpacing: 7, verticalSpacing: 2) {
                     speed("↑", "Sending", model.now.sent, PanelStyle.blue)
@@ -248,7 +249,7 @@ struct StatPanelView: View {
         .frame(height: 17)
     }
 
-    private func total(_ value: Double?) -> some View { Text(StatText.percent(value)).font(.system(size: 23)).monospacedDigit() }
+    private func total(_ value: String) -> some View { Text(verbatim: value).font(.system(size: 23)).monospacedDigit() }
 
     private func speed(_ arrow: String, _ title: LocalizedStringKey, _ value: Double?, _ color: Color) -> some View {
         GridRow {
@@ -413,6 +414,7 @@ private struct HistoryChart: View {
         case .cpu: [Line(color: PanelStyle.green) { $0.cpu }]
         case .gpu: [Line(color: PanelStyle.purple) { $0.gpu }]
         case .memory: [Line(color: PanelStyle.green) { $0.memory }]
+        case .temperature: [Line(color: PanelStyle.orange) { $0.temperature }]
         case .network: [Line(color: PanelStyle.blue) { $0.sent }, Line(color: PanelStyle.orange) { $0.received }]
         }
     }
@@ -423,7 +425,7 @@ private struct HistoryChart: View {
 
     var body: some View {
         let scale = kind == .network ? self.scale : nil
-        let labels = scale?.labels ?? ["100%", "75%", "50%", "25%", "0%"]
+        let labels = scale?.labels ?? (kind == .temperature ? ["100°", "75°", "50°", "25°", "0°"] : ["100%", "75%", "50%", "25%", "0%"])
         VStack(alignment: .leading, spacing: 0) {
             if let scale { Text(verbatim: scale.unit).font(.system(size: 9)).frame(height: 11).padding(.leading, Self.left) }
             HStack(alignment: .top, spacing: 6) {
@@ -431,7 +433,7 @@ private struct HistoryChart: View {
                     ForEach(labels.indices, id: \.self) { Text(verbatim: labels[$0]).font(.system(size: 9)).frame(height: 11) }
                 }
                 .monospacedDigit().lineLimit(1).fixedSize().frame(width: Self.left - 6, alignment: .trailing)
-                graph(top: scale?.top ?? 1).frame(width: Self.width, height: Self.height).padding(.top, 5.5)
+                graph(top: scale?.top ?? (kind == .temperature ? 100 : 1)).frame(width: Self.width, height: Self.height).padding(.top, 5.5)
             }
             .frame(height: 91, alignment: .top)
             HStack {
@@ -478,7 +480,11 @@ private struct HistoryChart: View {
     }
 
     private func reading(_ r: StatsReading) -> String {
-        kind == .network ? "↑ \(StatText.rate(r.sent))  ↓ \(StatText.rate(r.received))" : StatText.percent(lines[0].value(r))
+        switch kind {
+        case .network: "↑ \(StatText.rate(r.sent))  ↓ \(StatText.rate(r.received))"
+        case .temperature: StatText.degrees(r.temperature)
+        case .cpu, .gpu, .memory: StatText.percent(lines[0].value(r))
+        }
     }
 }
 
@@ -491,6 +497,7 @@ extension SettingsPreview {
                 let x = Double(i)
                 return StatsPoint(time: .now - Double(60 - i) * 5, reading: StatsReading(
                     cpu: 0.22 + 0.1 * sin(x / 4) + (i > 40 && i < 48 ? 0.45 : 0), gpu: 0.1 + 0.08 * sin(x / 3), memory: 0.65,
+                    temperature: 44 + 5 * sin(x / 6) + (i > 40 && i < 48 ? 22 : 0),
                     received: i > 20 && i < 34 ? 2_400_000 : 60_000, sent: 180_000 + 120_000 * sin(x / 5)))
             }
             model.memory = .init(app: 8.3e9, wired: 2.9e9, compressed: 4.8e9, total: 25.77e9)
