@@ -83,9 +83,9 @@ nonisolated final class CPUTemperature {
     }
 }
 
-/// The chips whose temperature was seen to follow the load. Add one only after trying it on that chip: a Pro or Max has other sensors.
+/// The chips that were seen to give a believable temperature. Add one only after trying it on that chip: a Pro or Max may have other sensors.
 nonisolated enum TestedChip {
-    static let tested: Set<String> = ["Apple M3"]
+    static let tested: Set<String> = ["Apple M2", "Apple M3", "Apple M5 Pro"]
     static let isTested = current.map(tested.contains) ?? false
 
     static var current: String? {

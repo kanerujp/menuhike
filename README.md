@@ -108,7 +108,7 @@ The app makes no other connections.
 ## About the numbers
 
 - CPU and GPU show usage.
-- CPU temperature is the average of the CPU cores, in °C. It comes from sensors Apple doesn’t document, so take it as a guide. It may differ from other apps by a few degrees. It was tried on a MacBook Air with M3. On other chips the value may be wrong or missing.
+- CPU temperature is the average of the CPU cores, in °C. It comes from sensors Apple doesn’t document, so take it as a guide. It may differ from other apps by a few degrees. It was tried on M2, M3 and M5 Pro. On other chips the value may be wrong or missing.
 - Some macOS processes, such as WindowServer, aren’t included in “Top Processes”.
 - “Receiving” may not include macOS itself, such as its updates.
 
