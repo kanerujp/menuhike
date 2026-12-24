@@ -6,7 +6,7 @@
 
 Macのメニューバーを整理する小さなアプリです。アイコンの出し入れと、Macの使用状況の表示だけに絞っています。
 
-開発中です（0.1）。配布はまだしていません。
+まだ開発中（1.0より前）ですが、[Releases](../../releases) からダウンロードして使えます。
 
 <p>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/panel-cpu-dark.png"><img src="docs/panel-cpu-light.png" width="260" align="top" alt="CPUのパネル"></picture>

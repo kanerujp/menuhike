@@ -6,7 +6,7 @@ English | [日本語](README.ja.md)
 
 A small app that tidies the Mac’s menu bar. It does two things: it hides and shows icons, and it shows how busy your Mac is.
 
-Menu Hike is still in development (0.1). There is no download yet, so you need to build it yourself.
+Menu Hike is still in development (before 1.0), but you can already download it from [Releases](../../releases).
 
 <p>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/panel-cpu-dark.png"><img src="docs/en/panel-cpu-light.png" width="260" align="top" alt="CPU panel"></picture>
