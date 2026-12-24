@@ -36,8 +36,13 @@ Menu Hike is available in English and Japanese.
 ## Requirements
 
 - macOS 27 or later (tested with 27.3). On any other version, the app asks first whether to go on
+- A Mac with Apple silicon
 - No Screen Recording or Accessibility permission is needed
 - Xcode 27 to build (tested with 27.3)
+
+## Install
+
+Download the disk image from [Releases](../../releases), open it, and move MenuHike to Applications.
 
 ## Build
 
@@ -47,10 +52,12 @@ Menu Hike is available in English and Japanese.
 
 This runs the tests, builds the app and checks for missing translations. The app is saved as `build/dd/Build/Products/Release/MenuHike.app`. Without an argument, the script makes a Debug build.
 
+`./release.sh` makes the disk image to give to people. It needs a Developer ID certificate.
+
 ## First setup
 
 1. Open the app. The settings window appears.
-2. Click “Choose File…”, select `group.com.apple.controlcenter.plist` and allow access.
+2. Click “Allow Access…”. A window opens with `group.com.apple.controlcenter.plist` already selected, so just click “Allow”.
 3. Move the icons you want to hide to “Usually Hidden”, then click “Apply”.
 
 The first time you turn on **Keep hidden icons to the left of the “m”**, Menu Hike also asks for access to `com.apple.MenuBar.plist`.

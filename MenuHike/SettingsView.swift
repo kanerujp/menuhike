@@ -48,7 +48,7 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
-            Button("Choose File…") { model.requestAccess() }
+            Button("Allow Access…") { model.requestAccess() }
                 .buttonStyle(.borderedProminent).controlSize(.large)
         }
         .padding(30)

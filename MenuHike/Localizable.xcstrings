@@ -131,6 +131,16 @@
         }
       }
     },
+    "Allow Access…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可へ進む…"
+          }
+        }
+      }
+    },
     "Always Shown" : {
       "localizations" : {
         "ja" : {
@@ -207,16 +217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バッテリー"
-          }
-        }
-      }
-    },
-    "Choose File…" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファイルを選ぶ…"
           }
         }
       }
@@ -1041,16 +1041,6 @@
         }
       }
     },
-    "Select “%@”, then click Allow" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」を選んで「許可」を押してください"
-          }
-        }
-      }
-    },
     "Sending" : {
       "localizations" : {
         "ja" : {
@@ -1527,6 +1517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "データの扱い"
+          }
+        }
+      }
+    },
+    "“%@” is already selected. Just click Allow." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」が選ばれています。このまま「許可」を押してください"
           }
         }
       }

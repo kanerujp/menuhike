@@ -380,12 +380,15 @@ final class AppModel {
     /// Asks the user to choose one protected file, and keeps a copy of it first.
     private func chooseFile(_ file: URL, copyAs name: String) -> Bool {
         let panel = NSOpenPanel()
-        panel.message = String(localized: "Select “\(file.lastPathComponent)”, then click Allow")
+        panel.message = String(localized: "“\(file.lastPathComponent)” is already selected. Just click Allow.")
         panel.prompt = String(localized: "Allow")
-        panel.directoryURL = file.deletingLastPathComponent()
+        // Pointing at the file itself, not its folder, selects it.
+        panel.directoryURL = file
+        let only = OnlyFile(file)
+        panel.delegate = only
         panel.canChooseDirectories = false
         panel.showsHiddenFiles = true
-        guard panel.runModal() == .OK, let chosen = panel.url else { return false }
+        guard withExtendedLifetime(only, { panel.runModal() }) == .OK, let chosen = panel.url else { return false }
         guard chosen.standardizedFileURL.path == file.path else {
             problem = String(localized: "That’s a different file. Choose “\(file.lastPathComponent)”.")
             return false
@@ -426,4 +429,11 @@ final class AppModel {
         case .listKeepsChanging, .notApplied, nil: String(localized: "The icons couldn’t be switched. Wait a moment, then try again.")
         }
     }
+}
+
+/// Lets an open panel offer one file and nothing else.
+private final class OnlyFile: NSObject, NSOpenSavePanelDelegate {
+    private let path: String
+    init(_ file: URL) { path = file.standardizedFileURL.path }
+    func panel(_ sender: Any, shouldEnable url: URL) -> Bool { url.standardizedFileURL.path == path }
 }
