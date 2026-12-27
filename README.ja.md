@@ -130,6 +130,10 @@ killall ControlCenter TextInputMenuAgent
 | `docs/` | READMEの画像 |
 | `prototype/` | 仕組みを確かめたときの試作 |
 
+## 感想・不具合
+
+感想、不具合、ほしい機能は、[Issue](../../issues)で気軽に教えてください。日本語でも英語でもかまいません。
+
 ## ライセンス
 
 コードは[MITライセンス](LICENSE)です。

@@ -132,6 +132,10 @@ The app makes no other connections.
 
 Comments and commit messages are partly in Japanese.
 
+## Feedback
+
+Comments, bug reports and ideas are welcome in [Issues](../../issues), in English or Japanese.
+
 ## License
 
 The code is under the [MIT License](LICENSE).
