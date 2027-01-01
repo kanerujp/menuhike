@@ -101,11 +101,18 @@ struct SettingsView: View {
 
     private var about: some View {
         let info = Bundle.main.infoDictionary
-        let logo = Bundle.main.url(forResource: colorScheme == .dark ? "logo-dark" : "logo", withExtension: "svg").flatMap(NSImage.init(contentsOf:))
+        let name = Bundle.main.url(forResource: "wordmark", withExtension: "svg").flatMap(NSImage.init(contentsOf:))
         return ScrollView {
             VStack(spacing: 24) {
                 VStack(spacing: 12) {
-                    Image(nsImage: logo ?? NSImage()).resizable().scaledToFit().frame(width: 260).accessibilityLabel(Text(verbatim: "Menu Hike"))
+                    VStack(spacing: 8) {
+                        // The system's image has empty space around the icon: 824 of its 1024 points are the icon, here 56.
+                        Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 69.6, height: 69.6).padding(-6.8)
+                            .accessibilityHidden(true)
+                        Image(nsImage: name ?? NSImage()).renderingMode(.template).resizable().scaledToFit().frame(width: 86)
+                            .foregroundStyle(colorScheme == .dark ? Color(red: 0xF5 / 255, green: 0xF3 / 255, blue: 0xEF / 255) : Color(red: 0x35 / 255, green: 0x31 / 255, blue: 0x2C / 255))
+                            .accessibilityLabel(Text(verbatim: "Menu Hike"))
+                    }
                     Text("Version \(info?["CFBundleShortVersionString"] as? String ?? "–")").foregroundStyle(.secondary).textSelection(.enabled)
                     Text("A small app that tidies the Mac’s menu bar.")
                 }
@@ -220,7 +227,7 @@ struct SettingsView: View {
     private var sample: some View {
         HStack(spacing: CGFloat(model.draftSpacing)) {
             ForEach(["cloud.fill", "tray.full.fill", "shield.fill"], id: \.self) { Image(systemName: $0).font(.system(size: 14)) }
-            Image(nsImage: MarkItem.image("menubar-m"))
+            Image(nsImage: MarkItem.image())
             ForEach([StatKind.cpu, .gpu, .memory], id: \.self) {
                 Image(nsImage: StatDrawing.image($0, StatsReading(cpu: 0.29, gpu: 0.08, memory: 0.63)))
             }
@@ -353,7 +360,7 @@ struct SettingsView: View {
                 if !off.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         zone("Off in System Settings", rows: off, hides: false)
-                        Text("Move one to Usually Hidden, and clicking the “m” shows it too.").font(.caption).foregroundStyle(.secondary)
+                        Text("Move one to Usually Hidden, and clicking the “mh” shows it too.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -367,8 +374,8 @@ struct SettingsView: View {
             Divider()
             Toggle(isOn: $model.draftGathers) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Keep hidden icons to the left of the “m”")
-                    Text("Puts the “m” to the left of the icons that stay visible. Turn this off to go back to the original order.")
+                    Text("Keep hidden icons to the left of the “mh”")
+                    Text("Puts the “mh” to the left of the icons that stay visible. Turn this off to go back to the original order.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

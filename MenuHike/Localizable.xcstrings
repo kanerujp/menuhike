@@ -601,12 +601,12 @@
         }
       }
     },
-    "Keep hidden icons to the left of the “m”" : {
+    "Keep hidden icons to the left of the “mh”" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隠すアイコンを「m」の左にまとめる"
+            "value" : "隠すアイコンを「mh」の左にまとめる"
           }
         }
       }
@@ -761,12 +761,12 @@
         }
       }
     },
-    "Move one to Usually Hidden, and clicking the “m” shows it too." : {
+    "Move one to Usually Hidden, and clicking the “mh” shows it too." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「ふだんは隠す」に移すと、「m」を押したときに一緒に出せます。"
+            "value" : "「ふだんは隠す」に移すと、「mh」を押したときに一緒に出せます。"
           }
         }
       }
@@ -941,12 +941,12 @@
         }
       }
     },
-    "Puts the “m” to the left of the icons that stay visible. Turn this off to go back to the original order." : {
+    "Puts the “mh” to the left of the icons that stay visible. Turn this off to go back to the original order." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「m」を、出しておくアイコンの左端に置きます。オフにすると元の並びに戻ります。"
+            "value" : "「mh」を、出しておくアイコンの左端に置きます。オフにすると元の並びに戻ります。"
           }
         }
       }

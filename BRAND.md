@@ -5,7 +5,7 @@ The code of Menu Hike is under the [MIT License](LICENSE). The name and the artw
 © 2026 kaneru. All rights reserved:
 
 - the name “Menu Hike”
-- the logos, the “m” mark and the app icon: `logo/`, `MenuHike/AppIcon.icon/`, the SVG files in `MenuHike/Resources/` and `prototype/`
+- the logos, the “mh” mark and the app icon: `logo/`, `MenuHike/AppIcon.icon/`, the SVG files in `MenuHike/Resources/` and `prototype/`
 - the pixel-art character: `MenuHike/Resources/character.png`
 
 You may:
@@ -25,7 +25,7 @@ Menu Hikeのコードは[MITライセンス](LICENSE)ですが、名前と、次
 © 2026 kaneru。すべての権利を作者が持ちます。
 
 - 「Menu Hike」という名前
-- ロゴ、「m」のマーク、アプリアイコン：`logo/`、`MenuHike/AppIcon.icon/`、`MenuHike/Resources/` と `prototype/` のSVGファイル
+- ロゴ、「mh」のマーク、アプリアイコン：`logo/`、`MenuHike/AppIcon.icon/`、`MenuHike/Resources/` と `prototype/` のSVGファイル
 - ドット絵のキャラクター：`MenuHike/Resources/character.png`
 
 次の使い方は、自由にしていただけます。

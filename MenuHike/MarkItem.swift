@@ -8,7 +8,7 @@ extension NSStatusItem {
     }
 }
 
-/// The "m" in the menu bar: solid while icons are hidden, outlined while they are showing.
+/// The "mh" in the menu bar: solid while icons are hidden, faded while they are showing.
 final class MarkItem: NSObject {
     var onClick: () -> Void = {}
     var onSettings: () -> Void = {}
@@ -16,8 +16,8 @@ final class MarkItem: NSObject {
     var spacing = Spacing.standard { didSet { item.fit(spacing) } }
 
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let solid = MarkItem.image("menubar-m")
-    private let outline = MarkItem.image("menubar-m-outline")
+    private let solid = MarkItem.image()
+    private let faded = MarkItem.image(opacity: 0.45)
 
     override init() {
         super.init()
@@ -30,7 +30,7 @@ final class MarkItem: NSObject {
     }
 
     private func refresh() {
-        item.button?.image = isShowing ? outline : solid
+        item.button?.image = isShowing ? faded : solid
         item.fit(spacing)
         item.button?.toolTip = isShowing ? String(localized: "Click to hide the icons") : String(localized: "Click to show the hidden icons")
         item.button?.setAccessibilityValue(isShowing ? String(localized: "Showing") : String(localized: "Hiding"))
@@ -52,12 +52,13 @@ final class MarkItem: NSObject {
     @objc private func openSettings() { onSettings() }
 
     /// Both states share one canvas, so the neighbours never move.
-    static func image(_ name: String) -> NSImage {
-        let mark = Bundle.main.url(forResource: name, withExtension: "svg").flatMap(NSImage.init(contentsOf:)) ?? NSImage()
-        let size = NSSize(width: 20, height: 16)
+    static func image(opacity: CGFloat = 1) -> NSImage {
+        let mark = Bundle.main.url(forResource: "menubar-mh", withExtension: "svg").flatMap(NSImage.init(contentsOf:)) ?? NSImage()
+        let size = NSSize(width: 24, height: 16)
         let image = NSImage(size: size, flipped: false) { _ in
             mark.draw(in: NSRect(x: (size.width - mark.size.width) / 2, y: (size.height - mark.size.height) / 2,
-                                 width: mark.size.width, height: mark.size.height))
+                                 width: mark.size.width, height: mark.size.height),
+                      from: .zero, operation: .sourceOver, fraction: opacity)
             return true
         }
         image.isTemplate = true
