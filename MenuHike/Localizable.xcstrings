@@ -221,6 +221,16 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        }
+      }
+    },
     "Click icons above, or drag them here, to hide them" : {
       "localizations" : {
         "ja" : {
@@ -661,6 +671,16 @@
         }
       }
     },
+    "Login: turn off Menu Hike in System Settings › General › Login Items." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン時に開く設定：「システム設定」の「一般」→「ログイン項目」で、Menu Hikeをオフにしてください。"
+          }
+        }
+      }
+    },
     "macOS seems to store this setting differently now. To be safe, nothing was changed." : {
       "localizations" : {
         "ja" : {
@@ -737,6 +757,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS %@では、まだ動作を確認していません"
+          }
+        }
+      }
+    },
+    "Menu Hike is still open, so you can also try again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Hikeは開いたままなので、もう一度試すこともできます。"
           }
         }
       }
@@ -937,6 +967,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通信量のパネルを開くと、country.isに問い合わせてアドレスと国を調べます。Macやアプリの情報は送りません。"
+          }
+        }
+      }
+    },
+    "Order: hold ⌘ and drag the icons." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順：⌘キーを押しながらアイコンをドラッグしてください。"
           }
         }
       }
@@ -1151,6 +1191,16 @@
         }
       }
     },
+    "Some settings couldn’t be undone" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部の設定を元に戻せませんでした"
+          }
+        }
+      }
+    },
     "Sound" : {
       "localizations" : {
         "ja" : {
@@ -1177,6 +1227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "間隔"
+          }
+        }
+      }
+    },
+    "Spacing: choose “Use Standard” in the settings, then Apply." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間隔：設定の「間隔」で「標準に戻す」を選び、「反映」を押してください。"
           }
         }
       }
@@ -1301,6 +1361,16 @@
         }
       }
     },
+    "The icons you hid and the order of the icons go back to how they were. The spacing goes back to the macOS standard, and Menu Hike no longer opens at login.\n\nIf the spacing changes, Wi-Fi and the other icons of macOS disappear for a moment. Other apps change the next time you open them.\n\nYour choices in Menu Hike are kept." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠したアイコンと、アイコンの並び順を、使う前の状態に戻します。間隔はmacOSの標準に戻し、ログイン時にMenu Hikeを開く設定はオフにします。\n\n間隔が変わるときは、Wi-FiなどmacOSのアイコンが一瞬消えます。ほかのアプリは、次に開いたときに変わります。\n\nMenu Hikeで選んだ内容は残ります。"
+          }
+        }
+      }
+    },
     "The login setting couldn’t be changed." : {
       "localizations" : {
         "ja" : {
@@ -1407,6 +1477,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「ログイン項目」でMenu Hikeをオンにすると有効になります。"
+          }
+        }
+      }
+    },
+    "Undo and Quit" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元に戻して終了"
+          }
+        }
+      }
+    },
+    "Undo everything and quit?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて元に戻して終了しますか？"
+          }
+        }
+      }
+    },
+    "Undo Everything and Quit…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて元に戻して終了…"
           }
         }
       }

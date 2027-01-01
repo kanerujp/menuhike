@@ -12,6 +12,7 @@ extension NSStatusItem {
 final class MarkItem: NSObject {
     var onClick: () -> Void = {}
     var onSettings: () -> Void = {}
+    var onUndo: () -> Void = {}
     var isShowing = false { didSet { refresh() } }
     var spacing = Spacing.standard { didSet { item.fit(spacing) } }
 
@@ -44,12 +45,16 @@ final class MarkItem: NSObject {
         settings.target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Restore Icons and Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let undo = menu.addItem(withTitle: String(localized: "Undo Everything and Quit…"), action: #selector(undoEverything), keyEquivalent: "")
+        undo.target = self
         item.menu = menu
         item.button?.performClick(nil)
         item.menu = nil
     }
 
     @objc private func openSettings() { onSettings() }
+    // After the menu has closed, because what follows shows a message.
+    @objc private func undoEverything() { DispatchQueue.main.async { self.onUndo() } }
 
     /// Both states share one canvas, so the neighbours never move.
     static func image(opacity: CGFloat = 1) -> NSImage {

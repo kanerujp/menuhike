@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let mark = MarkItem()
         mark.onClick = { [weak self] in self?.markClicked() }
         mark.onSettings = { [weak self] in self?.showSettings() }
+        mark.onUndo = { [weak self] in self?.undoEverything() }
         self.mark = mark
         stats.onSettings = { [weak self] in self?.showSettings() }
         autoHide.onTimeUp = { [weak self] in
@@ -57,11 +58,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         let restored = model.restore()
         // macOS can start the app again if it ends while the menu bar is still being redrawn.
-        RunLoop.main.run(until: .now + 0.4)
+        RunLoop.main.run(until: .now + (model.restartPartsIfBehind() ? 2 : 0.4))
         CrashWatch.endedNormally()
         let isLoggingOut = NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil
         guard !restored, !endsQuietly, !isLoggingOut else { return }
         Self.tellStillHidden()
+    }
+
+    private func undoEverything() {
+        NSApp.activate()
+        guard UndoAlert.ask().runModal() == .alertFirstButtonReturn else { return }
+        let failed = model.undoEverything()
+        guard !failed.isEmpty else { return NSApp.terminate(nil) }
+        // Stay open, so it can be tried again.
+        _ = model.restartPartsIfBehind()
+        Self.tell(String(localized: "Some settings couldn’t be undone"), UndoAlert.details(failed))
     }
 
     static func tellStillHidden() {

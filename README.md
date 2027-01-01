@@ -66,13 +66,12 @@ If you can’t find the “mh”, open the app again to bring up the settings wi
 
 ### Before you delete the app
 
-The order and the spacing stay changed after you quit. Put them back first:
+1. Right-click the “mh” and choose “Undo Everything and Quit…”. The hidden icons and the order go back to how they were, the spacing goes back to the macOS standard, and Menu Hike no longer opens at login.
+2. Delete the app and `~/Library/Application Support/MenuHike/`.
 
-1. In Icons, turn off “Keep hidden icons to the left of the “mh””.
-2. In Spacing, click “Use Standard”, then “Apply”.
-3. In General, turn off “Open Menu Hike at login”.
-4. Right-click the “mh” and choose “Restore Icons and Quit”.
-5. Delete the app and `~/Library/Application Support/MenuHike/`.
+Other apps take the standard spacing the next time you open them.
+
+“Restore Icons and Quit” in the same menu is for everyday use. It only puts the hidden icons back, and leaves the order, the spacing and the login setting as they are.
 
 ### If the app won’t open
 

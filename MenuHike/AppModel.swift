@@ -22,6 +22,11 @@ struct SpacingRow: Identifiable {
     let isBehind: Bool
 }
 
+private struct MainAppLogin: LoginItem {
+    var isOn: Bool { [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) }
+    func turnOff() throws { try SMAppService.mainApp.unregister() }
+}
+
 @Observable
 final class AppModel {
     private(set) var hasAccess = false
@@ -65,6 +70,11 @@ final class AppModel {
     private(set) var reopening: Set<String> = []
     /// Didn't quit when asked. Some apps always refuse.
     private(set) var refused: Set<String> = []
+
+    /// Set once the icons are going back for good, so nothing hides them again while the app ends.
+    @ObservationIgnored private var isLeaving = false
+    /// The parts of macOS still have the old spacing and need a restart.
+    @ObservationIgnored private var partsAreBehind = false
 
     @ObservationIgnored var onChange: () -> Void = {}
     @ObservationIgnored private let controller: HideController?
@@ -170,6 +180,7 @@ final class AppModel {
     /// Shows every icon Menu Hike has hidden. For quitting, so it tries a few times and needs no window.
     func restore() -> Bool {
         guard let controller else { return true }
+        isLeaving = true
         // Quitting puts the icons back even if a move couldn't be noted.
         _ = noteMoves()
         /// Each part is tried even if the other fails.
@@ -186,12 +197,41 @@ final class AppModel {
         return apps && icons
     }
 
+    /// Takes back the order, the spacing and the login setting, and returns what couldn't be undone. Quitting does the rest.
+    func undoEverything() -> Set<UndoEverything.Part> {
+        guard controller != nil else { return [] }
+        let failed = UndoEverything.run(order: order, spacing: spacingStore, login: MainAppLogin())
+        if !failed.contains(.order) {
+            (gathers, draftGathers) = (false, false)
+            UserDefaults.standard.set(false, forKey: Self.gathersKey)
+        }
+        if let spacingStore, Spacing.current(spacingStore) != spacing {
+            spacing = Spacing.current(spacingStore)
+            draftSpacing = spacing
+            UserDefaults.standard.set(Date.now, forKey: Self.spacingKey)
+            partsAreBehind = true
+        }
+        readLoginItem()
+        log.notice("undone, failed=\(String(describing: failed), privacy: .public)")
+        onChange()
+        return failed
+    }
+
+    /// Gives the icons of macOS the spacing that was undone. Returns whether that was needed.
+    func restartPartsIfBehind() -> Bool {
+        guard partsAreBehind else { return false }
+        partsAreBehind = false
+        AppRelaunch.restartPartsOfMacOS()
+        return true
+    }
+
     /// `partly` when the apps were switched but an icon of macOS wasn't.
     enum Outcome { case done, partly, failed }
 
     @discardableResult
     func setHiding(_ hide: Bool) -> Outcome {
         guard let controller else { return .failed }
+        guard !isLeaving else { return .done }
         guard noteMoves() else {
             // Hiding now would put a dragged icon back among the hidden ones and lose where the user put it.
             report(HideError.journalNotSaved)
